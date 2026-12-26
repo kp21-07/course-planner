@@ -208,7 +208,12 @@ export default function AddCourseView({
                 {focusedSem.name} ({focusedSem.term} Sem)
               </div>
               <div className="text-[11px] text-slate-500">
-                Drag PME courses from the right panel and drop them here
+                <span className="hidden lg:inline">
+                  Drag courses from the right panel and drop them here
+                </span>
+                <span className="lg:hidden">
+                  Tap + Add on courses below to add them here
+                </span>
               </div>
             </div>
             <span className="text-xs font-semibold tabular-nums text-slate-900">
@@ -244,22 +249,22 @@ export default function AddCourseView({
                   setLeftDragIdx(null);
                   setLeftDragOverIdx(null);
                 }}
-                className={`px-3 py-2 flex items-center justify-between gap-2 text-xs transition ${
+                className={`px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs transition ${
                   leftDragIdx === idx ? 'opacity-40' : ''
                 } ${leftDragOverIdx === idx && leftDragIdx !== idx ? 'border-t-2 border-t-slate-900 bg-slate-50' : ''}`}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <GripVertical className="w-3.5 h-3.5 text-slate-300 hover:text-slate-600 cursor-grab active:cursor-grabbing shrink-0" />
-                  <span className="font-mono text-[11px] text-slate-500">{c.code || '—'}</span>
+                  <GripVertical className="hidden lg:block w-3.5 h-3.5 text-slate-300 hover:text-slate-600 cursor-grab active:cursor-grabbing shrink-0" />
+                  <span className="font-mono text-[11px] text-slate-500 shrink-0">{c.code || '—'}</span>
                   <span className="font-medium text-slate-900 truncate">{c.title}</span>
                   {c.slot && c.slot !== '-' && (
-                    <span className="text-[10px] text-slate-400 shrink-0">Slot {c.slot}</span>
+                    <span className="hidden sm:inline text-[10px] text-slate-400 shrink-0">Slot {c.slot}</span>
                   )}
                   {c.room && c.room !== '-' && (
-                    <span className="text-[10px] text-slate-400 italic shrink-0">({c.room})</span>
+                    <span className="hidden sm:inline text-[10px] text-slate-400 italic shrink-0">({c.room})</span>
                   )}
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   <span className="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 text-slate-600">
                     {c.category}
                   </span>
@@ -267,7 +272,7 @@ export default function AddCourseView({
                   <button
                     onClick={() => removeCourse(focusedSem.id, c.id)}
                     aria-label={`Remove ${c.title}`}
-                    className="text-slate-400 hover:text-red-600"
+                    className="p-1 sm:p-0 text-slate-400 hover:text-red-600"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -286,27 +291,27 @@ export default function AddCourseView({
             onSubmit={handleManualAdd}
             className="p-3 bg-slate-50 border-t border-slate-200 space-y-2"
           >
-            <div className="grid grid-cols-12 gap-2">
+            <div className="grid grid-cols-6 sm:grid-cols-12 gap-2">
               <input
                 placeholder="Code"
                 value={manualCourse.code}
                 onChange={(e) =>
                   setManualCourse({ ...manualCourse, code: e.target.value.toUpperCase() })
                 }
-                className="col-span-3 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white"
+                className="col-span-2 sm:col-span-3 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white"
               />
               <input
                 placeholder="Course title"
                 value={manualCourse.title}
                 onChange={(e) => setManualCourse({ ...manualCourse, title: e.target.value })}
-                className="col-span-9 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white"
+                className="col-span-4 sm:col-span-9 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white"
               />
             </div>
-            <div className="grid grid-cols-12 gap-2">
+            <div className="grid grid-cols-6 sm:grid-cols-12 gap-2">
               <select
                 value={manualCourse.category}
                 onChange={(e) => setManualCourse({ ...manualCourse, category: e.target.value })}
-                className="col-span-3 text-xs border border-slate-200 rounded px-1.5 py-1.5 bg-white"
+                className="col-span-2 sm:col-span-3 text-xs border border-slate-200 rounded px-1.5 py-2 sm:py-1.5 bg-white"
               >
                 {categories.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -318,7 +323,7 @@ export default function AddCourseView({
                 placeholder="LTPC (3-0-0-3)"
                 value={manualCourse.ltpc}
                 onChange={(e) => setManualCourse({ ...manualCourse, ltpc: e.target.value })}
-                className="col-span-3 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white font-mono"
+                className="col-span-2 sm:col-span-3 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white font-mono"
               />
               <input
                 type="number"
@@ -327,7 +332,7 @@ export default function AddCourseView({
                 placeholder="Cr"
                 value={manualCourse.credits}
                 onChange={(e) => setManualCourse({ ...manualCourse, credits: e.target.value })}
-                className="col-span-2 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white text-right tabular-nums"
+                className="col-span-2 sm:col-span-2 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white text-right tabular-nums"
               />
               <input
                 placeholder="Slot"
@@ -335,19 +340,19 @@ export default function AddCourseView({
                 onChange={(e) =>
                   setManualCourse({ ...manualCourse, slot: e.target.value.toUpperCase() })
                 }
-                className="col-span-2 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white font-mono text-center"
+                className="col-span-3 sm:col-span-2 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white font-mono text-center"
               />
               <input
                 placeholder="Room"
                 value={manualCourse.room || ''}
                 onChange={(e) => setManualCourse({ ...manualCourse, room: e.target.value })}
-                className="col-span-2 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white text-center"
+                className="col-span-3 sm:col-span-2 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white text-center"
               />
             </div>
             <button
               type="submit"
               disabled={!manualCourse.title.trim() && !manualCourse.code.trim()}
-              className="w-full py-1.5 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800 disabled:opacity-40"
+              className="w-full py-2 sm:py-1.5 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800 disabled:opacity-40"
             >
               {manualMatch ? `Add ${manualMatch.code} (${manualMatch.title})` : 'Add Course'}
             </button>
@@ -501,38 +506,32 @@ export default function AddCourseView({
               onSubmit={handleAddToPool}
               className="p-3 bg-slate-50 border-b border-slate-200 space-y-2"
             >
-              <div className="grid grid-cols-12 gap-2">
+              <div className="grid grid-cols-6 sm:grid-cols-12 gap-2">
                 <input
                   placeholder="Code (e.g. CS5658)"
                   value={poolForm.code}
                   onChange={(e) => setPoolForm({ ...poolForm, code: e.target.value.toUpperCase() })}
-                  className="col-span-4 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white"
+                  className="col-span-2 sm:col-span-4 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white"
                 />
                 <input
                   placeholder="Title"
                   value={poolForm.title}
                   onChange={(e) => setPoolForm({ ...poolForm, title: e.target.value })}
-                  className="col-span-8 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white"
+                  className="col-span-4 sm:col-span-8 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white"
                 />
               </div>
-              <div className="grid grid-cols-12 gap-2">
+              <div className="grid grid-cols-6 sm:grid-cols-12 gap-2">
                 <input
                   placeholder="Slot"
                   value={poolForm.slot}
                   onChange={(e) => setPoolForm({ ...poolForm, slot: e.target.value.toUpperCase() })}
-                  className="col-span-2 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white font-mono"
+                  className="col-span-2 sm:col-span-2 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white font-mono"
                 />
                 <input
                   placeholder="Room"
                   value={poolForm.room || ''}
                   onChange={(e) => setPoolForm({ ...poolForm, room: e.target.value })}
-                  className="col-span-3 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white"
-                />
-                <input
-                  placeholder="Instructor"
-                  value={poolForm.instructor}
-                  onChange={(e) => setPoolForm({ ...poolForm, instructor: e.target.value })}
-                  className="col-span-3 text-xs border border-slate-200 rounded px-2 py-1.5 bg-white"
+                  className="col-span-2 sm:col-span-3 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white"
                 />
                 <input
                   type="number"
@@ -541,11 +540,17 @@ export default function AddCourseView({
                   placeholder="Cr"
                   value={poolForm.credits}
                   onChange={(e) => setPoolForm({ ...poolForm, credits: e.target.value })}
-                  className="col-span-2 text-xs border border-slate-200 rounded px-1.5 py-1.5 bg-white text-center tabular-nums"
+                  className="col-span-2 sm:col-span-2 text-xs border border-slate-200 rounded px-1.5 py-2 sm:py-1.5 bg-white text-center tabular-nums"
+                />
+                <input
+                  placeholder="Instructor"
+                  value={poolForm.instructor}
+                  onChange={(e) => setPoolForm({ ...poolForm, instructor: e.target.value })}
+                  className="col-span-4 sm:col-span-3 text-xs border border-slate-200 rounded px-2 py-2 sm:py-1.5 bg-white"
                 />
                 <button
                   type="submit"
-                  className="col-span-2 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800"
+                  className="col-span-2 sm:col-span-2 py-2 sm:py-1.5 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800"
                 >
                   Save
                 </button>
@@ -553,7 +558,7 @@ export default function AddCourseView({
             </form>
           )}
 
-          <div className="max-h-[460px] overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[60vh] lg:max-h-[460px] overflow-y-auto divide-y divide-slate-100">
             {displayedPool.length === 0 ? (
               <div className="p-8 text-center space-y-2">
                 <BookOpen className="w-6 h-6 text-slate-300 mx-auto" />
@@ -605,14 +610,14 @@ export default function AddCourseView({
                       }
                       e.dataTransfer.setData('application/json', JSON.stringify(itemToAdd));
                     }}
-                    className={`px-3 py-2.5 flex items-start justify-between gap-2 transition ${
+                    className={`px-2.5 py-2 flex items-start justify-between gap-2 transition ${
                       isUnavailable
                         ? 'opacity-45 bg-slate-50/70'
                         : 'hover:bg-slate-50 cursor-grab active:cursor-grabbing'
                     }`}
                   >
                     <div className="flex items-start gap-2 min-w-0">
-                      <GripVertical className="w-3.5 h-3.5 text-slate-300 mt-0.5 shrink-0" />
+                      <GripVertical className="hidden lg:block w-3.5 h-3.5 text-slate-300 mt-0.5 shrink-0" />
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-slate-900 flex items-center gap-1.5 flex-wrap">
                           <span className="font-mono text-[11px] text-slate-500">
@@ -705,10 +710,10 @@ export default function AddCourseView({
                       <button
                         disabled={isUnavailable}
                         onClick={() => addCourseToSem(focusedSem.id, itemToAdd)}
-                        className={`px-2 py-1 text-[11px] font-medium rounded border transition ${
+                        className={`px-2.5 py-1.5 sm:px-2 sm:py-1 text-[11px] font-medium rounded border transition ${
                           isUnavailable
                             ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                            : 'border-slate-200 hover:bg-slate-900 hover:text-white'
+                            : 'border-slate-200 hover:bg-slate-900 hover:text-white active:bg-slate-900 active:text-white'
                         }`}
                       >
                         {alreadyAdded ? 'Added' : completedSem ? 'Done' : '+ Add'}

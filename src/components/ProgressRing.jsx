@@ -23,7 +23,7 @@ export default function ProgressRing({ value, max, label, sublabel, size = 76, s
   return (
     <Wrapper
       {...wrapperProps}
-      className={`flex flex-col items-center p-3 border border-slate-200 rounded-lg bg-white transition duration-150 ${
+      className={`flex flex-col items-center p-2 sm:p-3 border border-slate-200 rounded-lg bg-white transition duration-150 ${
         onClick
           ? 'w-full text-center cursor-pointer hover:border-slate-400 hover:shadow-sm active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-slate-300'
           : 'hover:border-slate-300'
@@ -53,18 +53,23 @@ export default function ProgressRing({ value, max, label, sublabel, size = 76, s
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xs font-semibold tabular-nums text-slate-900">
+          <span className={`${size <= 64 ? 'text-[10px]' : 'text-xs'} font-semibold tabular-nums text-slate-900`}>
             {value}/{max}
           </span>
         </div>
       </div>
-      <div className="mt-2 text-xs font-semibold text-slate-900">{label}</div>
-      <div className="text-[11px] text-slate-500 truncate max-w-full" title={sublabel}>
+      <div className={`${size <= 64 ? 'mt-1 text-[11px]' : 'mt-2 text-xs'} font-semibold text-slate-900 leading-tight`}>
+        {label}
+      </div>
+      <div
+        className={`${size <= 64 ? 'text-[9px] leading-tight' : 'text-[11px]'} text-slate-500 truncate max-w-full`}
+        title={sublabel}
+      >
         {sublabel}
       </div>
       {overflow > 0 && (
-        <span className="mt-1 px-1.5 py-0.5 text-[10px] font-medium rounded bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
-          +{overflow} extra
+        <span className={`${size <= 64 ? 'mt-0.5 text-[9px] px-1 py-0' : 'mt-1 text-[10px] px-1.5 py-0.5'} font-medium rounded bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums`}>
+          +{overflow}
         </span>
       )}
     </Wrapper>

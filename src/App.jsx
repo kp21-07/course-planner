@@ -19,7 +19,8 @@ import { INITIAL_PLANS, INITIAL_MARKS } from './data/initialData';
 import BUILTIN_CATALOG from './data/courseCatalog.json';
 import {
   isNptelCourse,
-  calcSGPA
+  calcSGPA,
+  calcPredictedCGPABySem
 } from './utils/grades';
 import { validateBackupJSON, normalizeSettings } from './utils/validation';
 import { loadXLSX, parseCourseSheet } from './utils/excel';
@@ -52,6 +53,7 @@ function loadInitialState() {
     settings: {
       gradePoints: { ...DEFAULT_SETTINGS.gradePoints },
       gradeCutoffs: { ...DEFAULT_SETTINGS.gradeCutoffs },
+      defaultTargetGrade: DEFAULT_SETTINGS.defaultTargetGrade,
       categories: DEFAULT_SETTINGS.categories.map((c) => ({ ...c }))
     }
   };
@@ -184,6 +186,7 @@ export default function App() {
     });
 
     const trend = [];
+    const cumCgpaBySemId = {};
     (activePlan?.semesters || []).forEach((sem) => {
       const sgpa = calcSGPA(sem.courses, gradePoints);
       if (sem.enabled) {
@@ -210,17 +213,36 @@ export default function App() {
         });
         if (semHasGraded) {
           gradedSemCount += 1;
+          const cumCgpa = totalGradedCr > 0 ? totalPts / totalGradedCr : 0;
+          cumCgpaBySemId[sem.id] = cumCgpa;
           trend.push({
             name: sem.name.replace('SEMESTER ', 'S'),
-            sgpa: Number(sgpa.toFixed(2))
+            sgpa: Number(sgpa.toFixed(2)),
+            cgpa: Number(cumCgpa.toFixed(2))
           });
         }
       }
     });
 
+    const { predCgpaBySemId, hasCappedCategory } = calcPredictedCGPABySem(
+      activePlan?.semesters || [],
+      effectiveCategories,
+      gradePoints
+    );
+
     const cgpa = totalGradedCr > 0 ? totalPts / totalGradedCr : 0;
-    return { cgpa, totalEarnedCr, totalGradedCr, gradedSemCount, catCredits, trend };
-  }, [activePlan, categories, gradePoints]);
+    return {
+      cgpa,
+      totalEarnedCr,
+      totalGradedCr,
+      gradedSemCount,
+      catCredits,
+      trend,
+      cumCgpaBySemId,
+      predCgpaBySemId,
+      hasCappedCategory
+    };
+  }, [activePlan, categories, effectiveCategories, gradePoints]);
 
   const allPlanCodes = useMemo(() => {
     const s = new Set();
@@ -820,6 +842,7 @@ export default function App() {
         setSettings({
           gradePoints: { ...DEFAULT_SETTINGS.gradePoints },
           gradeCutoffs: { ...DEFAULT_SETTINGS.gradeCutoffs },
+          defaultTargetGrade: DEFAULT_SETTINGS.defaultTargetGrade,
           categories: DEFAULT_SETTINGS.categories.map((c) => ({ ...c }))
         });
         setFocusedSemId(null);
@@ -835,21 +858,24 @@ export default function App() {
     <div className="min-h-screen bg-white text-slate-900 font-sans antialiased">
       {/* HEADER */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-14 py-2 sm:py-0 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div>
-              <div className="text-sm font-semibold leading-tight text-slate-900">
-                Course Planner
-              </div>
-              <div className="text-[11px] text-slate-500 leading-tight tabular-nums">
-                CGPA {metrics.cgpa.toFixed(2)}
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-14 py-2 md:py-0 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
+          {/* Top row on mobile: Brand + ProfileMenu; full left group on md+ */}
+          <div className="flex items-center justify-between md:justify-start gap-2 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <div>
+                <div className="text-sm font-semibold leading-tight text-slate-900">
+                  Course Planner
+                </div>
+                <div className="text-[11px] text-slate-500 leading-tight tabular-nums">
+                  CGPA {metrics.cgpa.toFixed(2)}
+                </div>
               </div>
             </div>
 
-            <div className="hidden sm:block h-5 w-px bg-slate-200 mx-1" />
+            <div className="hidden md:block h-5 w-px bg-slate-200 mx-1 shrink-0" />
 
-            {/* Track Switcher */}
-            <div className="flex items-center gap-1">
+            {/* Track Switcher (inline on md+) */}
+            <div className="hidden md:flex items-center gap-1 min-w-0">
               <select
                 value={activePlanId}
                 onChange={(e) => {
@@ -866,7 +892,7 @@ export default function App() {
                   }
                 }}
                 aria-label="Active track"
-                className="text-xs font-medium border border-slate-200 rounded-md px-2 py-1.5 bg-white hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                className="text-xs font-medium border border-slate-200 rounded-md px-2 py-1.5 bg-white hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-400 max-w-[180px] lg:max-w-xs"
               >
                 {Object.values(plans).map((p) => (
                   <option key={p.id} value={p.id}>
@@ -882,7 +908,7 @@ export default function App() {
                 }}
                 title="Edit track"
                 aria-label="Edit track"
-                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0"
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
@@ -890,7 +916,7 @@ export default function App() {
                 onClick={requestDeleteTrack}
                 title="Delete track"
                 aria-label="Delete track"
-                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -899,7 +925,7 @@ export default function App() {
                   setNewTrackHonors(Boolean(activePlan?.honors));
                   setShowNewTrack(true);
                 }}
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" /> Track
               </button>
@@ -907,14 +933,96 @@ export default function App() {
                 onClick={() => setShowCompare(true)}
                 title="Compare tracks side-by-side"
                 aria-label="Compare tracks"
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
               >
                 <GitCompareArrows className="w-3.5 h-3.5" /> Compare
               </button>
             </div>
+
+            {/* Mobile ProfileMenu */}
+            <div className="md:hidden shrink-0">
+              <ProfileMenu
+                userBranch={userBranch}
+                setUserBranch={setUserBranch}
+                theme={theme}
+                setTheme={setTheme}
+                onOpenSettings={() => setShowSettings(true)}
+                onExportJSON={exportJSON}
+                onImportJSON={importJSON}
+                onRequestReset={requestReset}
+              />
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Mobile Track Switcher Row */}
+          <div className="flex md:hidden items-center gap-1 w-full">
+            <select
+              value={activePlanId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setActivePlanId(nextId);
+                setFocusedSemId(null);
+                const sems = plans[nextId]?.semesters || [];
+                const defaultSemId = getDefaultSemId(sems);
+                if (sems.length > 0 && !sems.some((s) => s.id === marksSemId)) {
+                  setMarksSemId(defaultSemId);
+                }
+                if (sems.length > 0 && !sems.some((s) => s.id === timetableSemId)) {
+                  setTimetableSemId(defaultSemId);
+                }
+              }}
+              aria-label="Active track"
+              className="flex-1 min-w-0 max-w-[140px] text-[11px] font-medium border border-slate-200 rounded-md px-2 py-1.5 bg-white hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-400"
+            >
+              {Object.values(plans).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={() => {
+                setRenameTrackName(activePlan?.name || '');
+                setRenameTrackHonors(Boolean(activePlan?.honors));
+                setShowRenameTrack(true);
+              }}
+              title="Edit track"
+              aria-label="Edit track"
+              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 active:bg-slate-100 shrink-0"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={requestDeleteTrack}
+              title="Delete track"
+              aria-label="Delete track"
+              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 active:bg-red-100 shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => {
+                setNewTrackHonors(Boolean(activePlan?.honors));
+                setShowNewTrack(true);
+              }}
+              title="New track"
+              aria-label="New track"
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 shrink-0 whitespace-nowrap"
+            >
+              <Plus className="w-3 h-3" /> Track
+            </button>
+            <button
+              onClick={() => setShowCompare(true)}
+              title="Compare tracks side-by-side"
+              aria-label="Compare tracks"
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 shrink-0 whitespace-nowrap"
+            >
+              <GitCompareArrows className="w-3 h-3" /> Compare
+            </button>
+          </div>
+
+          {/* Desktop/Tablet ProfileMenu */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <ProfileMenu
               userBranch={userBranch}
               setUserBranch={setUserBranch}
@@ -928,8 +1036,11 @@ export default function App() {
           </div>
         </div>
 
-        {/* NAVIGATION TABS */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 border-t border-slate-100">
+        {/* NAVIGATION TABS (Tablet & Desktop) */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex max-w-7xl mx-auto px-4 sm:px-6 items-center gap-1 border-t border-slate-100 overflow-x-auto no-scrollbar"
+        >
           {[
             { id: 'overview', label: 'Overview', icon: LayoutDashboard },
             { id: 'planner', label: 'Course Plan', icon: ListChecks },
@@ -945,7 +1056,7 @@ export default function App() {
                   setActiveTab(tab.id);
                   if (tab.id !== 'planner') setFocusedSemId(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition whitespace-nowrap shrink-0 ${
                   active
                     ? 'border-slate-900 text-slate-900'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -956,12 +1067,12 @@ export default function App() {
               </button>
             );
           })}
-        </div>
+        </nav>
       </header>
 
       {/* MAIN CONTENT */}
       <main
-        className={`max-w-7xl mx-auto px-4 sm:px-6 py-6 ${
+        className={`max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 md:py-6 ${
           activeTab === 'timetable' || activeTab === 'marks'
             ? 'print:max-w-none print:px-0 print:py-0'
             : 'print:hidden'
@@ -1049,6 +1160,7 @@ export default function App() {
             setMarksSemId={setMarksSemId}
             gradePoints={gradePoints}
             gradeCutoffs={gradeCutoffs}
+            defaultTargetGrade={settings.defaultTargetGrade}
             updateCourseGrade={(semId, courseId, grade) =>
               updateCourse(semId, courseId, { grade })
             }
@@ -1138,12 +1250,50 @@ export default function App() {
         />
       )}
 
+      {/* MOBILE BOTTOM NAVIGATION */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)] print:hidden"
+      >
+        <div className="grid grid-cols-4">
+          {[
+            { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+            { id: 'planner', label: 'Plan', icon: ListChecks },
+            { id: 'marks', label: 'Marks', icon: Calculator },
+            { id: 'timetable', label: 'Timetable', icon: Calendar }
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (tab.id !== 'planner') setFocusedSemId(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium transition active:bg-slate-100 ${
+                  active ? 'text-slate-900' : 'text-slate-500'
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-0 inset-x-5 h-0.5 rounded-full bg-slate-900" />
+                )}
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* TOAST */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="animate-toast-in fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg print:hidden"
+          className="animate-toast-in fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 left-4 right-4 md:left-auto md:right-4 z-50 px-3.5 py-2.5 md:py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg text-center md:text-left print:hidden"
         >
           {toast}
         </div>

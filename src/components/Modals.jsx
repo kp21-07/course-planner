@@ -16,7 +16,7 @@ function ModalBackdrop({ onClose, children, maxWidth = 'max-w-sm' }) {
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -24,7 +24,7 @@ function ModalBackdrop({ onClose, children, maxWidth = 'max-w-sm' }) {
       <div
         role="dialog"
         aria-modal="true"
-        className={`animate-modal-in bg-white border border-slate-200 rounded-xl shadow-lg w-full ${maxWidth} p-5 space-y-4 max-h-[90vh] overflow-y-auto`}
+        className={`animate-modal-in bg-white border border-slate-200 rounded-xl shadow-lg w-full ${maxWidth} p-4 sm:p-5 space-y-4 max-h-[90dvh] overflow-y-auto`}
       >
         {children}
       </div>
@@ -232,10 +232,12 @@ function SettingsModalContent({ settings, onClose, onSave }) {
   const [draft, setDraft] = useState(() => ({
     gradePoints: { ...settings.gradePoints },
     gradeCutoffs: { ...settings.gradeCutoffs },
+    defaultTargetGrade: settings.defaultTargetGrade || DEFAULT_SETTINGS.defaultTargetGrade,
     categories: settings.categories.map((c) => ({ ...c }))
   }));
 
   const gradeKeys = ['S', 'A', 'B', 'C', 'D', 'E', 'N'];
+  const targetGradeKeys = ['S', 'A', 'B', 'C', 'D', 'E'];
 
   const handleCategoryChange = (index, field, value) => {
     setDraft((prev) => ({
@@ -250,6 +252,7 @@ function SettingsModalContent({ settings, onClose, onSave }) {
     setDraft({
       gradePoints: { ...DEFAULT_SETTINGS.gradePoints },
       gradeCutoffs: { ...DEFAULT_SETTINGS.gradeCutoffs },
+      defaultTargetGrade: DEFAULT_SETTINGS.defaultTargetGrade,
       categories: DEFAULT_SETTINGS.categories.map((c) => ({ ...c }))
     });
   };
@@ -270,6 +273,30 @@ function SettingsModalContent({ settings, onClose, onSave }) {
         >
           <X className="w-4 h-4" />
         </button>
+      </div>
+
+      {/* Default Target Grade */}
+      <div className="flex items-center justify-between gap-3 px-3 py-2.5 border border-slate-200 rounded-lg bg-slate-50/70">
+        <div>
+          <div className="text-xs font-semibold text-slate-800">Default Target Grade</div>
+          <div className="text-[11px] text-slate-500">
+            Pre-selected grade in Marks Sheet predictions
+          </div>
+        </div>
+        <select
+          value={draft.defaultTargetGrade}
+          onChange={(e) =>
+            setDraft((prev) => ({ ...prev, defaultTargetGrade: e.target.value }))
+          }
+          aria-label="Default target grade"
+          className="text-xs font-semibold border border-slate-200 rounded-md px-2.5 py-1.5 bg-white text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-400"
+        >
+          {targetGradeKeys.map((g) => (
+            <option key={g} value={g}>
+              {g} ({draft.gradeCutoffs[g] ?? 0}%)
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Grade Scale & Cutoffs */}

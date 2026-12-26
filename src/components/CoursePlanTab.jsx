@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, ChevronRight, GripVertical, Printer } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, Trash2, ChevronRight, ChevronDown, GripVertical, Printer } from 'lucide-react';
 import { CATEGORIES, GRADE_POINTS, GRADE_STYLES } from '../constants';
 import { calcSGPA, isNptelCourse } from '../utils/grades';
 
@@ -26,8 +26,22 @@ export default function CoursePlanTab({
   setFocusedSemId
 }) {
   const [collapsedSems, setCollapsedSems] = useState({});
+  const [expandedCourseId, setExpandedCourseId] = useState(null);
   const [dragState, setDragState] = useState(null); // { semId, index }
   const [dragOver, setDragOver] = useState(null); // { semId, index }
+  const summaryRef = useRef(null);
+  const [summaryInView, setSummaryInView] = useState(false);
+
+  useEffect(() => {
+    const el = summaryRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setSummaryInView(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const toggleCollapse = (semId, currentlyCollapsed) => {
     setCollapsedSems((prev) => ({ ...prev, [semId]: !currentlyCollapsed }));
   };
@@ -86,18 +100,18 @@ export default function CoursePlanTab({
                 }`}
               >
                 <div
-                  className={`px-3.5 py-2.5 bg-slate-50 flex items-center justify-between gap-2 flex-wrap transition-colors ${
+                  className={`px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-slate-50 flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap transition-colors ${
                     isCollapsed ? '' : 'border-b border-slate-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
                     <button
                       type="button"
                       onClick={() => toggleCollapse(sem.id, isCollapsed)}
                       title={isCollapsed ? `Expand ${sem.name}` : `Collapse ${sem.name}`}
                       aria-label={isCollapsed ? `Expand ${sem.name}` : `Collapse ${sem.name}`}
                       aria-expanded={!isCollapsed}
-                      className="p-0.5 -ml-1 text-slate-400 hover:text-slate-800 rounded transition shrink-0"
+                      className="p-0.5 -ml-0.5 text-slate-400 hover:text-slate-800 rounded transition shrink-0"
                     >
                       <ChevronRight
                         className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${
@@ -116,28 +130,32 @@ export default function CoursePlanTab({
                     <button
                       type="button"
                       onClick={() => toggleCollapse(sem.id, isCollapsed)}
-                      className="text-xs font-bold text-slate-900 whitespace-nowrap hover:underline"
+                      className="text-xs font-bold text-slate-900 whitespace-nowrap hover:underline shrink-0"
                     >
-                      {sem.name}
+                      <span className="sm:hidden">{sem.name.replace('SEMESTER ', 'Sem ')}</span>
+                      <span className="hidden sm:inline">{sem.name}</span>
                     </button>
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="hidden sm:inline text-[10px] text-slate-400 font-medium shrink-0">
                       {sem.term}
                     </span>
                     {!sem.enabled && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-200 text-slate-600 shrink-0">
+                      <span className="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-slate-200 text-slate-600 shrink-0">
                         Draft
                       </span>
                     )}
                     {isCollapsed && (
-                      <span className="text-[11px] text-slate-500 tabular-nums ml-1">
-                        · {sem.courses.length} course{sem.courses.length !== 1 ? 's' : ''} · {totalCr} cr
+                      <span className="text-[10px] sm:text-[11px] text-slate-500 tabular-nums truncate">
+                        <span className="sm:hidden">· {totalCr} cr</span>
+                        <span className="hidden sm:inline">
+                          · {sem.courses.length} course{sem.courses.length !== 1 ? 's' : ''} · {totalCr} cr
+                        </span>
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                     {isCollapsed && (
-                      <span className="animate-tab-in px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-semibold tabular-nums text-slate-700">
-                        SGPA {sgpa.toFixed(2)}
+                      <span className="animate-tab-in px-1.5 sm:px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] sm:text-[11px] font-semibold tabular-nums text-slate-700 whitespace-nowrap">
+                        {sgpa.toFixed(2)}
                       </span>
                     )}
                     {(activePlan?.semesters?.length || 0) > 1 && (
@@ -145,7 +163,7 @@ export default function CoursePlanTab({
                         onClick={() => removeSemester(sem.id)}
                         title={`Remove ${sem.name}`}
                         aria-label={`Remove ${sem.name}`}
-                        className="p-1 text-slate-400 hover:text-red-600 rounded transition"
+                        className="p-1 text-slate-400 hover:text-red-600 rounded transition shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -155,7 +173,194 @@ export default function CoursePlanTab({
 
                 <div className="collapse-grid" data-open={!isCollapsed}>
                   <div className="collapse-inner">
-                    <div className="overflow-x-auto flex-1 flex flex-col">
+                    {/* Mobile compact course rows (< md) — tap row to edit details */}
+                    <div className="md:hidden divide-y divide-slate-100">
+                      {sem.courses.map((c) => {
+                        const enabled = c.enabled !== false;
+                        const nptel = isNptelCourse(c);
+                        const gp = gradePoints[c.grade];
+                        const pts =
+                          !enabled || nptel || c.grade === 'Y' || gp == null
+                            ? '—'
+                            : gp * Number(c.credits || 0);
+                        const isExpanded = expandedCourseId === c.id;
+                        return (
+                          <div
+                            key={c.id}
+                            className={enabled ? 'bg-white' : 'bg-slate-50/70 opacity-65'}
+                          >
+                            {/* Single compact row */}
+                            <div className="px-2.5 py-2 flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={enabled}
+                                onChange={() => toggleCourseEnabled(sem.id, c.id)}
+                                className="w-3.5 h-3.5 accent-slate-900 rounded cursor-pointer shrink-0"
+                                title="Include course in SGPA/CGPA"
+                                aria-label={`Include ${c.title} in SGPA`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedCourseId(isExpanded ? null : c.id)
+                                }
+                                className="flex-1 min-w-0 text-left flex items-center gap-1.5"
+                                aria-expanded={isExpanded}
+                              >
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-1 min-w-0">
+                                    <span className="text-xs font-medium text-slate-900 truncate leading-tight">
+                                      {c.title || 'Untitled Course'}
+                                    </span>
+                                    {nptel && (
+                                      <span className="shrink-0 px-1 py-0 text-[8px] font-semibold rounded bg-amber-50 text-amber-700 border border-amber-200 leading-tight">
+                                        P/F
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500 leading-tight mt-0.5 truncate tabular-nums">
+                                    <span className="font-mono">{c.code || '—'}</span>
+                                    <span className="mx-1 text-slate-300">·</span>
+                                    <span>{c.category}</span>
+                                    <span className="mx-1 text-slate-300">·</span>
+                                    <span>{c.credits} cr</span>
+                                    <span className="mx-1 text-slate-300">·</span>
+                                    <span>{pts} pts</span>
+                                  </div>
+                                </div>
+                                <ChevronRight
+                                  className={`w-3.5 h-3.5 text-slate-300 shrink-0 transition-transform duration-150 ${
+                                    isExpanded ? 'rotate-90 text-slate-500' : ''
+                                  }`}
+                                />
+                              </button>
+                              <select
+                                value={c.grade}
+                                aria-label={`Grade for ${c.title}`}
+                                onChange={(e) =>
+                                  updateCourseField(sem.id, c.id, 'grade', e.target.value)
+                                }
+                                className={`w-[54px] shrink-0 text-[11px] font-semibold border rounded px-1 py-0.5 text-center cursor-pointer focus:outline-none ${
+                                  GRADE_STYLES[c.grade] ||
+                                  'bg-white text-slate-700 border-slate-200'
+                                }`}
+                              >
+                                {Object.keys(gradePoints).map((g) => (
+                                  <option key={g} value={g} className="bg-white text-slate-900">
+                                    {g === 'Y' ? 'Y (P)' : g === 'N' ? 'N (F)' : g}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            {/* Expanded inline editor */}
+                            {isExpanded && (
+                              <div className="px-3 pb-2.5 pt-1.5 bg-slate-50/70 border-t border-slate-100 space-y-2">
+                                <div className="grid grid-cols-12 gap-1.5">
+                                  <input
+                                    value={c.code || ''}
+                                    placeholder="CODE"
+                                    aria-label="Course code"
+                                    onChange={(e) =>
+                                      updateCourseField(
+                                        sem.id,
+                                        c.id,
+                                        'code',
+                                        e.target.value.toUpperCase()
+                                      )
+                                    }
+                                    className="col-span-4 font-mono text-[11px] text-slate-800 bg-white border border-slate-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                                  />
+                                  <input
+                                    value={c.title}
+                                    placeholder="Course title"
+                                    aria-label="Course title"
+                                    onChange={(e) =>
+                                      updateCourseField(sem.id, c.id, 'title', e.target.value)
+                                    }
+                                    className="col-span-8 text-xs font-medium text-slate-900 bg-white border border-slate-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                                  />
+                                </div>
+                                <div className="grid grid-cols-12 gap-1.5 items-center">
+                                  <select
+                                    value={c.category}
+                                    aria-label={`Category for ${c.title}`}
+                                    onChange={(e) =>
+                                      updateCourseField(sem.id, c.id, 'category', e.target.value)
+                                    }
+                                    className="col-span-4 text-[11px] font-medium bg-white text-slate-700 border border-slate-200 rounded px-1.5 py-1 focus:outline-none"
+                                  >
+                                    {categories.map((cat) => (
+                                      <option key={cat.code} value={cat.code} className="bg-white text-slate-900">
+                                        {cat.code}
+                                      </option>
+                                    ))}
+                                    {c.category && !categories.some((cat) => cat.code === c.category) && (
+                                      <option value={c.category} className="bg-white text-slate-900">
+                                        {c.category}
+                                      </option>
+                                    )}
+                                  </select>
+                                  <input
+                                    value={c.ltpc || ''}
+                                    placeholder="LTPC"
+                                    aria-label={`LTPC for ${c.title}`}
+                                    onChange={(e) =>
+                                      updateCourseField(sem.id, c.id, 'ltpc', e.target.value)
+                                    }
+                                    className="col-span-4 font-mono text-[10px] text-slate-600 bg-white border border-slate-200 rounded px-1.5 py-1 text-center focus:outline-none focus:ring-1 focus:ring-slate-400"
+                                  />
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="0.5"
+                                    value={c.credits}
+                                    aria-label={`Credits for ${c.title}`}
+                                    onChange={(e) =>
+                                      updateCourseField(sem.id, c.id, 'credits', e.target.value)
+                                    }
+                                    className="col-span-2 text-[11px] text-right tabular-nums text-slate-700 bg-white border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setExpandedCourseId(null);
+                                      removeCourse(sem.id, c.id);
+                                    }}
+                                    className="col-span-2 inline-flex items-center justify-center p-1 text-red-500 hover:bg-red-50 border border-slate-200 bg-white rounded"
+                                    title="Delete course"
+                                    aria-label={`Delete ${c.title}`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+
+                      {!sem.enabled && (
+                        <div className="px-3 py-2 bg-slate-50/40">
+                          <button
+                            onClick={() => setFocusedSemId(sem.id)}
+                            className="w-full py-2 inline-flex items-center justify-center gap-1 rounded-md border border-dashed border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Add course
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="px-3 py-2 bg-slate-50/80 border-t border-slate-200 flex items-center justify-between text-[11px] font-semibold text-slate-800 tabular-nums">
+                        <span className="uppercase tracking-wider text-slate-500">Total</span>
+                        <span>
+                          {totalCr} cr · {totalPts} pts
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Tablet & Desktop inline-editable table (md+) */}
+                    <div className="hidden md:flex overflow-x-auto flex-1 flex-col">
                   <table className="w-full min-w-[580px] table-fixed text-xs text-left flex-1">
                     <colgroup>
                       <col className="w-11" />
@@ -437,8 +642,11 @@ export default function CoursePlanTab({
       </div>
 
       {/* RIGHT: Sticky Fixed CGPA Sidebar */}
-      <aside className="w-full lg:w-52 shrink-0 lg:sticky lg:top-28 space-y-3">
-        <div className="border border-slate-200 rounded-xl bg-white p-4 text-center shadow-sm">
+      <aside className="w-full lg:w-48 xl:w-52 shrink-0 lg:sticky lg:top-28 space-y-3 pb-14 lg:pb-0">
+        <div
+          ref={summaryRef}
+          className="border border-slate-200 rounded-xl bg-white p-4 text-center shadow-sm scroll-mt-24"
+        >
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             CGPA
           </div>
@@ -467,28 +675,66 @@ export default function CoursePlanTab({
           </button>
         </div>
 
-        <div className="border border-slate-200 rounded-xl bg-white overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          <div className="border border-slate-200 rounded-xl bg-white overflow-hidden">
           <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             Semester Summary
+          </div>
+          <div className="grid grid-cols-[1fr_auto_auto] gap-3 px-3 py-1 bg-slate-50/50 border-b border-slate-100 text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+            <span>Sem</span>
+            <span className="w-9 text-right">SGPA</span>
+            <span className="w-9 text-right">CGPA</span>
           </div>
           <div className="divide-y divide-slate-100">
             {(activePlan?.semesters || []).map((sem) => {
               const sgpa = calcSGPA(sem.courses, gradePoints);
+              const cumCgpa = metrics.cumCgpaBySemId?.[sem.id];
+              const predCgpa = metrics.predCgpaBySemId?.[sem.id];
+              const showPredicted = !sem.enabled && predCgpa !== undefined;
               return (
                 <div
                   key={sem.id}
-                  className={`px-3 py-1.5 flex items-center justify-between text-xs ${
+                  className={`px-3 py-1.5 grid grid-cols-[1fr_auto_auto] gap-3 items-center text-xs ${
                     sem.enabled ? 'text-slate-800' : 'text-slate-400'
                   }`}
                 >
-                  <span className="text-[11px] font-medium">
+                  <span className="text-[11px] font-medium truncate">
                     {sem.name.replace('SEMESTER ', 'Sem ')}
                   </span>
-                  <span className="font-semibold tabular-nums">{sgpa.toFixed(2)}</span>
+                  <span className="w-9 text-right font-semibold tabular-nums text-[11px]">
+                    {sgpa.toFixed(2)}
+                  </span>
+                  <span
+                    title={
+                      showPredicted
+                        ? 'Predicted cumulative CGPA including draft courses (best grades counted per category)'
+                        : cumCgpa !== undefined
+                          ? 'Cumulative CGPA'
+                          : undefined
+                    }
+                    className={`w-9 text-right tabular-nums text-[11px] ${
+                      cumCgpa !== undefined
+                        ? 'font-semibold text-emerald-700'
+                        : showPredicted
+                          ? 'italic text-slate-500'
+                          : 'text-slate-300'
+                    }`}
+                  >
+                    {cumCgpa !== undefined
+                      ? cumCgpa.toFixed(2)
+                      : showPredicted
+                        ? predCgpa.toFixed(2)
+                        : '—'}
+                  </span>
                 </div>
               );
             })}
           </div>
+          {((activePlan?.semesters || []).some((s) => !s.enabled) || metrics.hasCappedCategory) && (
+            <div className="px-3 py-1.5 bg-slate-50/60 border-t border-slate-100 text-[9px] text-slate-400 leading-snug">
+              Draft CGPA is predicted using the best grades up to each category target.
+            </div>
+          )}
         </div>
         <div className="border border-slate-200 rounded-xl bg-white overflow-hidden">
           <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500 flex items-center justify-between gap-2">
@@ -531,7 +777,62 @@ export default function CoursePlanTab({
             })}
           </div>
         </div>
+        </div>
       </aside>
+
+      {/* Mobile sticky brief CGPA / Credits / Print bar — collapses away once full summary card is in view */}
+      <div
+        aria-hidden={summaryInView}
+        className={`lg:hidden fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] md:bottom-3 z-20 px-3 pointer-events-none transition-all duration-200 ease-out print:hidden ${
+          summaryInView
+            ? 'opacity-0 translate-y-3'
+            : 'opacity-100 translate-y-0'
+        }`}
+      >
+        <div
+          className={`max-w-md mx-auto bg-white/95 backdrop-blur border border-slate-200 rounded-xl shadow-md px-3 py-2 flex items-center justify-between gap-2 ${
+            summaryInView ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() =>
+              summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="flex-1 min-w-0 flex items-center gap-3 text-left"
+            aria-label="Scroll to full CGPA summary"
+          >
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                CGPA
+              </span>
+              <span className="text-base font-bold tabular-nums text-slate-900">
+                {metrics.cgpa.toFixed(2)}
+              </span>
+            </div>
+            <div className="h-4 w-px bg-slate-200 shrink-0" />
+            <div className="flex items-baseline gap-1 min-w-0">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Cr
+              </span>
+              <span className="text-xs font-semibold tabular-nums text-slate-800 truncate">
+                {metrics.totalEarnedCr}/{totalTargetCredits}
+              </span>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-auto" />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            title="Print / Save PDF course plan transcript"
+            aria-label="Print course plan"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 shrink-0"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

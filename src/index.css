@@ -199,6 +199,22 @@
   animation: toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* Hide scrollbars on horizontal chip/tab scrollers while keeping scrollability */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent accidental horizontal page bounce on mobile without breaking sticky */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* Smooth CSS grid-rows accordion for collapsing/expanding semesters */
 .collapse-grid {
   display: grid;
@@ -271,5 +287,14 @@
 
   .print-timetable {
     page: timetable;
+  }
+
+  .collapse-grid {
+    display: block !important;
+    opacity: 1 !important;
+  }
+
+  .collapse-inner {
+    overflow: visible !important;
   }
 }

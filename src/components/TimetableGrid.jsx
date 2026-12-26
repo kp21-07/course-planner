@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Calendar, Check, Printer } from 'lucide-react';
+import { AlertTriangle, Calendar, Check, ChevronRight, Printer } from 'lucide-react';
 import {
   MWF_TIMES,
   TTH_TIMES,
@@ -49,7 +49,7 @@ function ColorSwatchPicker({ value, autoIdx, palette, courseTitle, onChange }) {
       const openUp = rect.bottom + popoverHeight > window.innerHeight - 12;
       setPos({
         top: openUp ? Math.max(8, rect.top - popoverHeight - 4) : rect.bottom + 6,
-        left: Math.min(rect.left, window.innerWidth - 136)
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - 136))
       });
     }
     setOpen((prev) => !prev);
@@ -471,9 +471,160 @@ export function TimetableMiniGrid({ courses, theme }) {
 }
 
 /**
+ * Mobile Day-by-Day Agenda view for checking classes comfortably on phones.
+ */
+function MobileAgendaView({ slotCourses, colorIdxMap, palette }) {
+  const days = useMemo(
+    () => [
+      { key: 'Mon', label: 'Mon', row: MWF_ROWS.find((r) => r.day === 'Mon'), times: MWF_TIMES },
+      { key: 'Tue', label: 'Tue', row: TTH_ROWS.find((r) => r.day === 'Tue'), times: TTH_TIMES },
+      { key: 'Wed', label: 'Wed', row: MWF_ROWS.find((r) => r.day === 'Wed'), times: MWF_TIMES },
+      { key: 'Thu', label: 'Thu', row: TTH_ROWS.find((r) => r.day === 'Thu'), times: TTH_TIMES },
+      { key: 'Fri', label: 'Fri', row: MWF_ROWS.find((r) => r.day === 'Fri'), times: MWF_TIMES }
+    ].filter((d) => d.row),
+    []
+  );
+
+  const [selectedDay, setSelectedDay] = useState(() => {
+    const jsDay = new Date().getDay(); // 0=Sun .. 6=Sat
+    const idx = jsDay >= 1 && jsDay <= 5 ? jsDay - 1 : 0;
+    return days[idx]?.key || 'Mon';
+  });
+
+  const activeDay = days.find((d) => d.key === selectedDay) || days[0];
+
+  const items = useMemo(() => {
+    if (!activeDay) return [];
+    const cells = buildDayCells(activeDay.row, slotCourses);
+    const out = [];
+    let colIdx = 0;
+    cells.forEach((cell) => {
+      const span = cell.colSpan || 1;
+      const startSlotTime = activeDay.times[colIdx] || '';
+      const endSlotTime = activeDay.times[colIdx + span - 1] || startSlotTime;
+      colIdx += span;
+      if (cell.isLunch || cell.courses.length === 0) return;
+
+      const startTime = startSlotTime.split('–')[0] || '';
+      const endTime = endSlotTime.split('–')[1] || endSlotTime.split('–')[0] || '';
+      const timeRange = startTime && endTime && startTime !== endTime ? `${startTime}–${endTime}` : startSlotTime;
+
+      out.push({
+        key: cell.key,
+        timeRange,
+        slotLabel: cell.slotLabel === 'CMN-A / CMN-B' ? 'CMN' : cell.slotLabel,
+        isLab: cell.isLab,
+        courses: cell.courses
+      });
+    });
+    return out;
+  }, [activeDay, slotCourses]);
+
+  return (
+    <div className="space-y-3">
+      {/* Day Selector Pills */}
+      <div className="grid grid-cols-5 gap-1.5">
+        {days.map((d) => {
+          const active = d.key === activeDay?.key;
+          const classCount = buildDayCells(d.row, slotCourses).filter(
+            (c) => !c.isLunch && c.courses.length > 0
+          ).length;
+          return (
+            <button
+              key={d.key}
+              type="button"
+              onClick={() => setSelectedDay(d.key)}
+              className={`py-2 px-1 rounded-lg border text-center transition ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <div className="text-xs font-semibold leading-tight">{d.label}</div>
+              <div
+                className={`text-[10px] tabular-nums mt-0.5 ${
+                  active ? 'text-slate-300' : 'text-slate-400'
+                }`}
+              >
+                {classCount} cls
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Chronological Class List */}
+      {items.length === 0 ? (
+        <div className="border border-dashed border-slate-200 rounded-lg bg-slate-50/50 py-8 px-4 text-center text-xs text-slate-400">
+          No classes scheduled for {activeDay?.label}.
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {items.map((item) => {
+            const isClash = item.courses.length > 1;
+            const cIdx = !isClash ? (colorIdxMap.get(item.courses[0].id) ?? 0) : null;
+            const cardBg = isClash
+              ? 'bg-rose-50 border-rose-300 ring-1 ring-rose-200'
+              : cIdx !== null
+                ? `${palette[cIdx].cell} border-slate-300/70`
+                : 'bg-white border-slate-200';
+            return (
+              <div
+                key={item.key}
+                className={`border rounded-lg px-3.5 py-3 flex items-start gap-3 ${cardBg}`}
+              >
+                <div className="w-[74px] shrink-0 text-right tabular-nums">
+                  <div className="text-[11px] font-bold text-slate-900 leading-tight">
+                    {item.timeRange.split('–')[0]}
+                  </div>
+                  <div className="text-[10px] text-slate-700/75 leading-tight mt-0.5">
+                    {item.timeRange.split('–')[1] ? `to ${item.timeRange.split('–')[1]}` : ''}
+                  </div>
+                  <span className="inline-block mt-1 px-1.5 py-0 rounded bg-white/70 border border-slate-900/10 font-mono text-[9px] font-semibold text-slate-700">
+                    {item.slotLabel}
+                  </span>
+                </div>
+                <div className="flex-1 min-w-0 space-y-1.5 border-l border-slate-900/10 pl-3">
+                  {item.courses.map((c, idx) => (
+                    <div
+                      key={c.id}
+                      className={idx > 0 ? 'pt-1.5 border-t border-rose-300/60' : ''}
+                    >
+                      <div className="text-xs font-bold text-slate-900 leading-snug">
+                        {c.title}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-2 flex-wrap text-[11px] text-slate-800/80">
+                        {c.code && <span className="font-mono text-[10px]">{c.code}</span>}
+                        {c.room && c.room !== '-' && (
+                          <span className="italic">{c.room}</span>
+                        )}
+                        {item.isLab && (
+                          <span className="px-1 py-0 text-[9px] font-semibold uppercase rounded bg-white/60 border border-slate-900/10">
+                            Lab
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {isClash && (
+                    <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-700 pt-0.5">
+                      <AlertTriangle className="w-3 h-3" /> Clash in this slot
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * Full 4th tab: Weekly Timetable View matching the IIT Palakkad spreadsheet layout,
  * with aligned timewise columns, printable view, semester switcher, clash list,
- * and inline Slot + Room editor.
+ * mobile Day Agenda view, and inline Slot + Room editor.
  */
 export default function TimetableTab({
   activePlan,
@@ -483,6 +634,10 @@ export default function TimetableTab({
   setTimetableSemId,
   updateCourseField
 }) {
+  const [viewMode, setViewMode] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'agenda' : 'grid'
+  ); // agenda | grid
+  const [expandedSlotCourseId, setExpandedSlotCourseId] = useState(null);
   const palette = useMemo(() => getTimetablePalette(theme), [theme]);
   const semester =
     (activePlan?.semesters || []).find((s) => s.id === timetableSemId) ||
@@ -496,7 +651,7 @@ export default function TimetableTab({
     semester?.term === 'Even' ? 'Jan–May 2027' : `${semester?.term || 'Odd'} Sem`;
 
   return (
-    <div className="space-y-5 print:space-y-3 print-timetable">
+    <div className="space-y-4 sm:space-y-5 print:space-y-3 print-timetable">
       {/* Print-only Title Header */}
       <div className="hidden print:flex items-end justify-between border-b-2 border-slate-900 pb-2 mb-3">
         <div>
@@ -515,8 +670,23 @@ export default function TimetableTab({
       </div>
 
       {/* Semester Switcher & Print Button (hidden when printing) */}
-      <div className="flex items-center justify-between gap-3 flex-wrap print:hidden">
-        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 flex-wrap print:hidden">
+        {/* Mobile semester dropdown */}
+        <select
+          value={semester?.id || ''}
+          onChange={(e) => setTimetableSemId(e.target.value)}
+          aria-label="Select semester"
+          className="sm:hidden flex-1 min-w-[130px] text-xs font-medium border border-slate-200 rounded-md px-2.5 py-2 bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
+        >
+          {(activePlan?.semesters || []).map((sem) => (
+            <option key={sem.id} value={sem.id}>
+              {sem.name.replace('SEMESTER ', 'Semester ')}
+            </option>
+          ))}
+        </select>
+
+        {/* Tablet & Desktop semester pills */}
+        <div className="hidden sm:flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
           {(activePlan?.semesters || []).map((sem) => (
             <button
               key={sem.id}
@@ -531,16 +701,43 @@ export default function TimetableTab({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2.5">
-          <div className="text-[11px] text-slate-500">
+        <div className="flex items-center gap-2 ml-auto">
+          <div className="hidden sm:block text-[11px] text-slate-500">
             {userBranch ? `${userBranch} Timetable` : 'Timetable'} · {slotSystemLabel}
+          </div>
+          {/* Agenda vs Grid toggle (all screen sizes; hidden when printing) */}
+          <div className="inline-flex rounded-md border border-slate-200 p-0.5 bg-slate-50">
+            <button
+              type="button"
+              onClick={() => setViewMode('agenda')}
+              className={`px-2.5 py-1 text-[11px] font-medium rounded transition ${
+                viewMode === 'agenda'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              Agenda
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`px-2.5 py-1 text-[11px] font-medium rounded transition ${
+                viewMode === 'grid'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              Grid
+            </button>
           </div>
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
             title="Print or save timetable as PDF"
           >
-            <Printer className="w-3.5 h-3.5" /> Print Timetable
+            <Printer className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Print Timetable</span>
+            <span className="sm:hidden">Print</span>
           </button>
         </div>
       </div>
@@ -561,8 +758,19 @@ export default function TimetableTab({
         </div>
       )}
 
-      {/* Full Timetable Card */}
-      <div className="space-y-3">
+      {/* Day-by-Day Agenda (all screen sizes when Agenda selected, never printed) */}
+      {viewMode === 'agenda' && (
+        <div className="max-w-3xl mx-auto w-full print:hidden">
+          <MobileAgendaView
+            slotCourses={slotCourses}
+            colorIdxMap={colorIdxMap}
+            palette={palette}
+          />
+        </div>
+      )}
+
+      {/* Full Timetable Card (when Grid selected, and always on print) */}
+      <div className={`${viewMode === 'agenda' ? 'hidden print:block' : 'block'} space-y-3`}>
         <ScheduleBlock
           times={MWF_TIMES}
           rows={MWF_ROWS}
@@ -645,7 +853,102 @@ export default function TimetableTab({
             {unslotted.length > 0 ? ` · ${unslotted.length} unassigned` : ''}
           </span>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile compact Slot & Room rows (< md) — tap row to edit */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {courses.length === 0 ? (
+            <div className="px-4 py-6 text-center text-xs text-slate-400">
+              No courses in this semester yet.
+            </div>
+          ) : (
+            courses.map((c) => {
+              const idx = colorIdxMap.get(c.id);
+              const isExpanded = expandedSlotCourseId === c.id;
+              return (
+                <div
+                  key={c.id}
+                  className={c.enabled === false ? 'opacity-50' : ''}
+                >
+                  <div className="px-3 py-2 flex items-center gap-2 min-w-0">
+                    <ColorSwatchPicker
+                      value={c.color}
+                      autoIdx={idx}
+                      palette={palette}
+                      courseTitle={c.title}
+                      onChange={(colorId) =>
+                        updateCourseField(semester.id, c.id, 'color', colorId)
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedSlotCourseId(isExpanded ? null : c.id)
+                      }
+                      aria-expanded={isExpanded}
+                      className="flex-1 min-w-0 text-left flex items-center gap-1.5"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-medium text-slate-900 truncate leading-tight">
+                          {c.title}
+                        </div>
+                        <div className="text-[10px] text-slate-500 leading-tight mt-0.5 truncate">
+                          <span className="font-mono">{c.code || '—'}</span>
+                          <span className="mx-1 text-slate-300">·</span>
+                          <span className="font-mono">{c.slot || 'No slot'}</span>
+                          {c.room && c.room !== '-' && (
+                            <>
+                              <span className="mx-1 text-slate-300">·</span>
+                              <span className="italic">{c.room}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <ChevronRight
+                        className={`w-3.5 h-3.5 text-slate-300 shrink-0 transition-transform duration-150 ${
+                          isExpanded ? 'rotate-90 text-slate-500' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="px-3 pb-2.5 pt-1.5 bg-slate-50/70 border-t border-slate-100 grid grid-cols-2 gap-2">
+                      <label className="block">
+                        <span className="block text-[9px] text-slate-400 mb-0.5">Slot</span>
+                        <input
+                          value={c.slot || ''}
+                          placeholder="e.g. A, B+R2"
+                          onChange={(e) =>
+                            updateCourseField(
+                              semester.id,
+                              c.id,
+                              'slot',
+                              e.target.value.toUpperCase()
+                            )
+                          }
+                          className="w-full text-xs font-mono border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="block text-[9px] text-slate-400 mb-0.5">Room</span>
+                        <input
+                          value={c.room || ''}
+                          placeholder="e.g. A01 - 102"
+                          onChange={(e) =>
+                            updateCourseField(semester.id, c.id, 'room', e.target.value)
+                          }
+                          className="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Tablet & Desktop Slot & Room Table (md+) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[520px] text-xs">
             <thead className="bg-white border-b border-slate-100 text-[11px] text-slate-500">
               <tr>

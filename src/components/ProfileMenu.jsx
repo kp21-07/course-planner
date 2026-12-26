@@ -80,7 +80,7 @@ export default function ProfileMenu({
       {open && (
         <div
           role="menu"
-          className="animate-modal-in absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-lg py-1.5 z-40"
+          className="animate-modal-in absolute right-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white shadow-lg py-1.5 z-40"
         >
           {/* Branch & Theme Selectors */}
           <div className="px-3 py-2 border-b border-slate-100 space-y-2">

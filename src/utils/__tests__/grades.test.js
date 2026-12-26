@@ -6,7 +6,8 @@ import {
   calcWeightedTotal,
   calcTotalWeight,
   estimateGrade,
-  calcNeededPercent
+  calcNeededPercent,
+  calcPredictedCGPABySem
 } from '../grades.js';
 
 describe('grades utils', () => {
@@ -88,5 +89,31 @@ describe('grades utils', () => {
       75
     );
     assert.equal(noPred.status, 'no_pred');
+  });
+
+  it('predicts CGPA using best grades when a category exceeds its target', () => {
+    const categories = [{ code: 'OE', target: 6 }];
+    const semesters = [
+      {
+        id: 'sem1',
+        enabled: true,
+        courses: [
+          { id: 'c1', category: 'OE', credits: 3, grade: 'C', enabled: true }, // 7
+          { id: 'c2', category: 'OE', credits: 3, grade: 'S', enabled: true } // 10
+        ]
+      },
+      {
+        id: 'sem2',
+        enabled: false,
+        courses: [
+          // 9 total OE credits > 6 target -> should keep S (10) and A (9), drop C (7)
+          { id: 'c3', category: 'OE', credits: 3, grade: 'A', enabled: true } // 9
+        ]
+      }
+    ];
+    const { predCgpaBySemId, hasCappedCategory } = calcPredictedCGPABySem(semesters, categories);
+    assert.equal(hasCappedCategory, true);
+    assert.equal(predCgpaBySemId.sem1, (7 + 10) / 2);
+    assert.equal(predCgpaBySemId.sem2, (10 + 9) / 2);
   });
 });

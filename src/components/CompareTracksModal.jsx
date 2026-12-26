@@ -147,7 +147,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4 print:hidden"
+      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-4 print:hidden"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -155,10 +155,10 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
       <div
         role="dialog"
         aria-modal="true"
-        className="animate-modal-in bg-white border border-slate-200 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden"
+        className="animate-modal-in bg-white border border-slate-200 rounded-xl shadow-lg w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Compare Tracks</h3>
             <p className="text-[11px] text-slate-500">
@@ -175,7 +175,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto space-y-5">
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 sm:space-y-5">
           {/* Track Pickers */}
           <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap">
             <select
@@ -216,8 +216,8 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
           </div>
 
           {/* KPI Table */}
-          <div className="border border-slate-200 rounded-lg overflow-hidden">
-            <table className="w-full text-xs">
+          <div className="border border-slate-200 rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[360px] text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500">
                 <tr>
                   <th className="px-3 py-2 text-left font-medium">Metric</th>
@@ -328,7 +328,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                       <div className="px-3 py-3 text-[11px] text-slate-400">None</div>
                     ) : (
                       comparison.onlyInA.map((c) => (
-                        <div key={c.key} className="px-3 py-1.5 text-xs flex justify-between gap-2">
+                        <div key={c.key} className="px-2.5 py-1 text-xs flex justify-between items-center gap-2">
                           <div className="min-w-0 truncate">
                             <span className="font-mono text-[10px] text-slate-400 mr-1">
                               {c.code || '—'}
@@ -353,7 +353,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                       <div className="px-3 py-3 text-[11px] text-slate-400">None</div>
                     ) : (
                       comparison.onlyInB.map((c) => (
-                        <div key={c.key} className="px-3 py-1.5 text-xs flex justify-between gap-2">
+                        <div key={c.key} className="px-2.5 py-1 text-xs flex justify-between items-center gap-2">
                           <div className="min-w-0 truncate">
                             <span className="font-mono text-[10px] text-slate-400 mr-1">
                               {c.code || '—'}
@@ -379,7 +379,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                     {comparison.changed.map(({ a, b }) => (
                       <div
                         key={a.key}
-                        className="px-3 py-1.5 text-xs flex items-center justify-between gap-2 flex-wrap"
+                        className="px-2.5 py-1 text-xs flex items-center justify-between gap-2 flex-wrap"
                       >
                         <div className="min-w-0 truncate">
                           <span className="font-mono text-[10px] text-slate-400 mr-1">

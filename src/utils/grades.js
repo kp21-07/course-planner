@@ -75,3 +75,63 @@ export function calcNeededPercent(components, targetCutoff) {
     neededPct
   };
 }
+
+/**
+ * Computes running predicted CGPA across all semesters (enabled + draft),
+ * including every ticked course (c.enabled !== false).
+ * When a category's graded credits exceed its target, only the highest-graded
+ * credits up to that category target are counted toward predicted CGPA.
+ */
+export function calcPredictedCGPABySem(semesters = [], categories = [], gradePoints = GRADE_POINTS) {
+  const targetByCat = {};
+  (categories || []).forEach((cat) => {
+    targetByCat[cat.code] = Number(cat.target || 0);
+  });
+
+  const predCgpaBySemId = {};
+  const cumulativeByCat = {};
+  let hasCappedCategory = false;
+
+  semesters.forEach((sem) => {
+    (sem.courses || []).forEach((c) => {
+      if (c.enabled === false) return;
+      if (isNptelCourse(c) || c.grade === 'Y' || c.grade === 'N') return;
+      const gp = gradePoints[c.grade];
+      const cr = Number(c.credits || 0);
+      if (gp === undefined || gp === null || cr <= 0) return;
+      const cat = c.category || '_OTHER';
+      if (!cumulativeByCat[cat]) cumulativeByCat[cat] = [];
+      cumulativeByCat[cat].push({ gp, cr });
+    });
+
+    let totalPts = 0;
+    let totalCr = 0;
+    Object.entries(cumulativeByCat).forEach(([cat, items]) => {
+      const target = targetByCat[cat];
+      const catCr = items.reduce((s, x) => s + x.cr, 0);
+      if (target > 0 && catCr > target) {
+        hasCappedCategory = true;
+        const sorted = [...items].sort((a, b) => b.gp - a.gp);
+        let remaining = target;
+        for (const item of sorted) {
+          if (remaining <= 0) break;
+          const take = Math.min(item.cr, remaining);
+          totalPts += item.gp * take;
+          totalCr += take;
+          remaining -= take;
+        }
+      } else {
+        items.forEach((item) => {
+          totalPts += item.gp * item.cr;
+          totalCr += item.cr;
+        });
+      }
+    });
+
+    if (totalCr > 0) {
+      predCgpaBySemId[sem.id] = totalPts / totalCr;
+    }
+  });
+
+  return { predCgpaBySemId, hasCappedCategory };
+}

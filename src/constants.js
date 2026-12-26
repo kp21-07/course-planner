@@ -51,6 +51,7 @@ export const BRANCHES = ['CSE', 'DS', 'EE', 'ME', 'CE'];
 export const DEFAULT_SETTINGS = {
   gradePoints: { ...GRADE_POINTS },
   gradeCutoffs: { ...GRADE_CUTOFFS },
+  defaultTargetGrade: 'A',
   categories: CATEGORIES.map((c) => ({ ...c }))
 };
 

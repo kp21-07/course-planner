@@ -75,15 +75,21 @@ export function validateBackupJSON(raw) {
 }
 
 export function normalizeSettings(raw) {
+  const validTargetGrades = ['S', 'A', 'B', 'C', 'D', 'E'];
   if (!raw || typeof raw !== 'object') {
     return {
       gradePoints: { ...DEFAULT_SETTINGS.gradePoints },
       gradeCutoffs: { ...DEFAULT_SETTINGS.gradeCutoffs },
+      defaultTargetGrade: DEFAULT_SETTINGS.defaultTargetGrade,
       categories: DEFAULT_SETTINGS.categories.map((c) => ({ ...c }))
     };
   }
   const gradePoints = { ...DEFAULT_SETTINGS.gradePoints, ...(raw.gradePoints || {}) };
   const gradeCutoffs = { ...DEFAULT_SETTINGS.gradeCutoffs, ...(raw.gradeCutoffs || {}) };
+  const defaultTargetGrade =
+    typeof raw.defaultTargetGrade === 'string' && validTargetGrades.includes(raw.defaultTargetGrade)
+      ? raw.defaultTargetGrade
+      : DEFAULT_SETTINGS.defaultTargetGrade;
   const categories =
     Array.isArray(raw.categories) && raw.categories.length > 0
       ? raw.categories.map((c) => ({
@@ -107,5 +113,5 @@ export function normalizeSettings(raw) {
     }
   }
 
-  return { gradePoints, gradeCutoffs, categories };
+  return { gradePoints, gradeCutoffs, defaultTargetGrade, categories };
 }
