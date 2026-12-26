@@ -46,7 +46,7 @@ export const CATEGORIES = [
   { code: 'PC', name: 'Project', target: 9 }
 ];
 
-export const BRANCHES = ['CSE', 'DS', 'EE', 'ME', 'CE'];
+export const BRANCHES = ['CSE', 'DS', 'EE', 'ME', 'CE', 'MME'];
 
 export const DEFAULT_SETTINGS = {
   gradePoints: { ...GRADE_POINTS },

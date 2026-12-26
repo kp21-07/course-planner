@@ -30,6 +30,11 @@ export const INITIAL_PLANS = {
     id: 'ce_tpl',
     name: 'CE — Standard Track',
     semesters: JSON.parse(JSON.stringify(BRANCH_TEMPLATES.CE.semesters))
+  },
+  mme_tpl: {
+    id: 'mme_tpl',
+    name: 'MME — Standard Track',
+    semesters: JSON.parse(JSON.stringify(BRANCH_TEMPLATES.MME.semesters))
   }
 };
 

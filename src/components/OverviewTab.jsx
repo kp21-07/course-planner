@@ -5,6 +5,10 @@ import {
   ResponsiveContainer,
   LineChart,
   Line,
+  BarChart,
+  Bar,
+  Cell,
+  ReferenceLine,
   XAxis,
   YAxis,
   Tooltip,
@@ -12,7 +16,7 @@ import {
   CartesianGrid
 } from 'recharts';
 import { CATEGORIES, GRADE_POINTS, GRADE_STYLES } from '../constants';
-import { isNptelCourse } from '../utils/grades';
+import { isNptelCourse, calcSGPA } from '../utils/grades';
 import ProgressRing from './ProgressRing';
 
 function CategoryCoursesModal({ category, courses, earnedCredits, gradePoints, onClose }) {
@@ -383,6 +387,81 @@ export default function OverviewTab({
     : 0;
   const yMin = metrics.trend.length ? Math.max(0, Math.floor(minGpa - 0.5)) : 0;
 
+  const gpaStats = useMemo(() => {
+    let gradedPts = 0;
+    let gradedCr = 0;
+    (activePlan?.semesters || []).forEach((sem) => {
+      if (!sem.enabled) return;
+      (sem.courses || []).forEach((c) => {
+        if (c.enabled === false) return;
+        if (isNptelCourse(c) || c.grade === 'Y' || c.grade === 'N') return;
+        const gp = gradePoints[c.grade];
+        const cr = Number(c.credits || 0);
+        if (gp !== undefined && gp !== null && cr > 0) {
+          gradedPts += gp * cr;
+          gradedCr += cr;
+        }
+      });
+    });
+    return { gradedPts, gradedCr };
+  }, [activePlan, gradePoints]);
+
+  const defaultRemainingCr = Math.max(0, totalTargetCredits - metrics.totalEarnedCr);
+  const [targetCgpa, setTargetCgpa] = useState(() => {
+    const base = metrics.cgpa > 0 ? metrics.cgpa + 0.25 : 8.5;
+    return Math.min(10, Math.max(5, Math.round(base * 20) / 20));
+  });
+  const [customRemainingCr, setCustomRemainingCr] = useState(null);
+  const remainingCr = customRemainingCr === null ? defaultRemainingCr : Math.max(0, customRemainingCr);
+
+  const targetCalc = useMemo(() => {
+    const { gradedPts, gradedCr } = gpaStats;
+    const totalCr = gradedCr + remainingCr;
+    const maxPossible = totalCr > 0 ? (gradedPts + remainingCr * maxPoints) / totalCr : metrics.cgpa;
+    if (remainingCr <= 0) {
+      return { status: 'done', required: 0, maxPossible };
+    }
+    const required = (targetCgpa * totalCr - gradedPts) / remainingCr;
+    if (required <= 0) {
+      return { status: 'achieved', required: 0, maxPossible };
+    }
+    if (required > maxPoints) {
+      return { status: 'unreachable', required, maxPossible };
+    }
+    return { status: 'reachable', required, maxPossible };
+  }, [gpaStats, remainingCr, targetCgpa, maxPoints, metrics.cgpa]);
+
+  const semesterRows = useMemo(() => {
+    return (activePlan?.semesters || []).map((sem) => {
+      const enabledCourses = (sem.courses || []).filter((c) => c.enabled !== false);
+      const credits = enabledCourses.reduce(
+        (sum, c) => (c.grade === 'N' ? sum : sum + Number(c.credits || 0)),
+        0
+      );
+      const sgpa = calcSGPA(sem.courses || [], gradePoints);
+      const cumCgpa = metrics.cumCgpaBySemId?.[sem.id];
+      const predCgpa = metrics.predCgpaBySemId?.[sem.id];
+      return {
+        id: sem.id,
+        label: sem.name.replace('SEMESTER ', 'Sem '),
+        shortLabel: sem.name.replace('SEMESTER ', 'S'),
+        term: sem.term,
+        enabled: Boolean(sem.enabled),
+        courseCount: enabledCourses.length,
+        credits,
+        sgpa,
+        cumCgpa,
+        predCgpa
+      };
+    });
+  }, [activePlan, gradePoints, metrics.cumCgpaBySemId, metrics.predCgpaBySemId]);
+
+  const avgCredits = useMemo(() => {
+    const nonZero = semesterRows.filter((r) => r.credits > 0);
+    if (nonZero.length === 0) return 0;
+    return nonZero.reduce((sum, r) => sum + r.credits, 0) / nonZero.length;
+  }, [semesterRows]);
+
   const selectedCourses = useMemo(() => {
     if (!selectedCat || !activePlan?.semesters) return [];
     const list = [];
@@ -403,14 +482,14 @@ export default function OverviewTab({
   }, [selectedCat, activePlan]);
 
   return (
-    <div className="space-y-3 sm:space-y-6">
+    <div className="space-y-3 sm:space-y-5">
       {/* Top 2 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={() => setShowTrendModal(true)}
           className="w-full text-left px-4 py-4 sm:px-6 sm:py-5 border border-slate-200 rounded-xl bg-white flex items-center justify-between gap-4 hover:border-slate-400 hover:shadow-sm active:scale-[0.99] transition focus:outline-none focus:ring-2 focus:ring-slate-300"
-          aria-label="View SGPA trend"
+          aria-label="View SGPA and CGPA trend"
         >
           <div>
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
@@ -420,7 +499,7 @@ export default function OverviewTab({
               <TrendingUp className="w-3 h-3" /> Tap for SGPA & CGPA trend
             </div>
           </div>
-          <div className="text-5xl sm:text-5xl font-bold tabular-nums tracking-tight text-slate-900 leading-none">
+          <div className="text-5xl font-bold tabular-nums tracking-tight text-slate-900 leading-none">
             {metrics.cgpa.toFixed(2)}
           </div>
         </button>
@@ -436,9 +515,9 @@ export default function OverviewTab({
         </div>
       </div>
 
-      {/* Category Progress (compact one-glance rings on mobile; side-by-side with SGPA Trend on lg+) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-        <section className="p-3 sm:p-5 border border-slate-200 rounded-xl bg-white flex flex-col">
+      {/* Category Progress & SGPA/CGPA Trend (5/7 split on desktop for a wider chart) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+        <section className="lg:col-span-5 p-3 sm:p-5 border border-slate-200 rounded-xl bg-white flex flex-col">
           <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-4 flex-wrap">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Degree Category Progress
@@ -461,7 +540,7 @@ export default function OverviewTab({
             ))}
           </div>
           {/* Tablet & Desktop rings */}
-          <div className="hidden sm:grid sm:grid-cols-4 gap-3 flex-1">
+          <div className="hidden sm:grid sm:grid-cols-4 gap-2.5 flex-1">
             {categories.map((cat) => (
               <ProgressRing
                 key={cat.code}
@@ -469,8 +548,8 @@ export default function OverviewTab({
                 max={Number(cat.target || 0)}
                 label={cat.code}
                 sublabel={cat.name}
-                size={84}
-                stroke={7}
+                size={76}
+                stroke={6.5}
                 onClick={() => setSelectedCat(cat)}
               />
             ))}
@@ -478,16 +557,16 @@ export default function OverviewTab({
         </section>
 
         {/* Inline SGPA & CGPA Trend chart on desktop (lg+); on mobile/tablet click CGPA card */}
-        <section className="hidden lg:flex p-5 border border-slate-200 rounded-xl bg-white flex-col">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">
+        <section className="hidden lg:flex lg:col-span-7 p-5 border border-slate-200 rounded-xl bg-white flex-col">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
             SGPA & CGPA Trend
           </h2>
           {metrics.trend.length === 0 ? (
-            <div className="flex-1 min-h-[300px] flex items-center justify-center text-xs text-slate-400 text-center px-4">
+            <div className="flex-1 min-h-[260px] flex items-center justify-center text-xs text-slate-400 text-center px-4">
               Enable a semester with graded courses to see your SGPA & CGPA trend.
             </div>
           ) : (
-            <div className="flex-1 min-h-[300px] w-full">
+            <div className="flex-1 min-h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={metrics.trend} margin={{ top: 12, right: 20, left: -12, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
@@ -523,6 +602,238 @@ export default function OverviewTab({
               </ResponsiveContainer>
             </div>
           )}
+        </section>
+      </div>
+
+      {/* Desktop-only Insight Row: Credits per Sem + Target CGPA Slider + Semester Snapshot */}
+      <div className="hidden lg:grid lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          {/* Credits per Semester Bar Chart */}
+          <section className="p-5 border border-slate-200 rounded-xl bg-white flex flex-col flex-1">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Credits per Semester
+              </h2>
+              <div className="flex items-center gap-3 text-[10px] text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-xs bg-slate-900" /> Final
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-xs bg-slate-300" /> Draft
+                </span>
+                {avgCredits > 0 && (
+                  <span className="text-slate-400 tabular-nums">
+                    Avg {avgCredits.toFixed(1)}
+                  </span>
+                )}
+              </div>
+            </div>
+            {semesterRows.every((r) => r.credits === 0) ? (
+              <div className="flex-1 min-h-[140px] flex items-center justify-center text-xs text-slate-400">
+                Add courses to semesters to view credit load.
+              </div>
+            ) : (
+              <div className="flex-1 min-h-[150px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={semesterRows}
+                    margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                    <XAxis dataKey="shortLabel" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                    <Tooltip
+                      formatter={(val, _name, item) => [
+                        `${val} cr (${item?.payload?.courseCount ?? 0} courses)`,
+                        item?.payload?.enabled ? 'Final' : 'Draft'
+                      ]}
+                      labelFormatter={(_label, payload) => payload?.[0]?.payload?.label || _label}
+                      cursor={{ fill: '#f8fafc' }}
+                      contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: '#e2e8f0' }}
+                    />
+                    {avgCredits > 0 && (
+                      <ReferenceLine
+                        y={avgCredits}
+                        stroke="#94a3b8"
+                        strokeDasharray="4 4"
+                      />
+                    )}
+                    <Bar dataKey="credits" radius={[4, 4, 0, 0]} maxBarSize={32}>
+                      {semesterRows.map((entry) => (
+                        <Cell
+                          key={entry.id}
+                          fill={entry.enabled ? '#0f172a' : '#cbd5e1'}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </section>
+
+          {/* Target CGPA Slider */}
+          <section className="p-5 border border-slate-200 rounded-xl bg-white flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Target CGPA Calculator
+              </h2>
+              <span className="text-[11px] text-slate-400 tabular-nums">
+                Current: <strong className="text-slate-700">{metrics.cgpa.toFixed(2)}</strong>
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <label
+                  htmlFor="target-cgpa-slider"
+                  className="text-xs text-slate-600"
+                >
+                  Target CGPA
+                </label>
+                <span className="text-lg font-bold tabular-nums text-slate-900 leading-none">
+                  {targetCgpa.toFixed(2)}
+                </span>
+              </div>
+              <input
+                id="target-cgpa-slider"
+                type="range"
+                min="5"
+                max="10"
+                step="0.05"
+                value={targetCgpa}
+                onChange={(e) => setTargetCgpa(parseFloat(e.target.value))}
+                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400 tabular-nums">
+                <span>5.00</span>
+                <span>7.50</span>
+                <span>10.00</span>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-slate-600">
+                <span>Over next</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="200"
+                  step="1"
+                  value={remainingCr}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value, 10);
+                    setCustomRemainingCr(Number.isNaN(val) ? 0 : Math.max(0, val));
+                  }}
+                  aria-label="Remaining graded credits"
+                  className="w-14 text-center text-xs font-semibold tabular-nums border border-slate-200 rounded px-1.5 py-1 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                />
+                <span>cr</span>
+                {customRemainingCr !== null && customRemainingCr !== defaultRemainingCr && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomRemainingCr(null)}
+                    className="text-[10px] text-slate-400 hover:text-slate-700 underline"
+                  >
+                    reset
+                  </button>
+                )}
+              </div>
+
+              <div className="text-right">
+                {targetCalc.status === 'done' ? (
+                  <span className="text-[11px] font-medium text-slate-500">No credits left</span>
+                ) : targetCalc.status === 'achieved' ? (
+                  <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                    Already reached
+                  </span>
+                ) : targetCalc.status === 'unreachable' ? (
+                  <div>
+                    <span className="inline-block px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold tabular-nums">
+                      Need {targetCalc.required.toFixed(2)} SGPA
+                    </span>
+                    <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+                      Max possible: {targetCalc.maxPossible.toFixed(2)}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <span className="inline-block px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-semibold tabular-nums">
+                      Need {targetCalc.required.toFixed(2)} SGPA
+                    </span>
+                    <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+                      Max possible: {targetCalc.maxPossible.toFixed(2)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section className="lg:col-span-7 border border-slate-200 rounded-xl bg-white overflow-hidden flex flex-col">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Semester Snapshot
+            </h2>
+            <span className="text-[10px] text-slate-400">
+              Draft CGPA is predicted using best grades per category
+            </span>
+          </div>
+          <div className="overflow-x-auto flex-1">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th className="px-4 py-2 font-semibold">Semester</th>
+                  <th className="px-3 py-2 font-semibold">Term</th>
+                  <th className="px-3 py-2 font-semibold text-right">Courses</th>
+                  <th className="px-3 py-2 font-semibold text-right">Credits</th>
+                  <th className="px-3 py-2 font-semibold text-right">SGPA</th>
+                  <th className="px-3 py-2 font-semibold text-right">CGPA</th>
+                  <th className="px-4 py-2 font-semibold text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 tabular-nums">
+                {semesterRows.map((row) => (
+                  <tr key={row.id} className={row.enabled ? 'bg-white' : 'bg-slate-50/40 text-slate-500'}>
+                    <td className="px-4 py-2 font-semibold text-slate-900">{row.label}</td>
+                    <td className="px-3 py-2 text-slate-500">{row.term}</td>
+                    <td className="px-3 py-2 text-right">{row.courseCount}</td>
+                    <td className="px-3 py-2 text-right">{row.credits}</td>
+                    <td className="px-3 py-2 text-right font-semibold text-slate-800">
+                      {row.courseCount > 0 ? row.sgpa.toFixed(2) : '—'}
+                    </td>
+                    <td
+                      className={`px-3 py-2 text-right ${
+                        row.cumCgpa !== undefined
+                          ? 'font-semibold text-emerald-700'
+                          : row.predCgpa !== undefined
+                            ? 'italic text-slate-500'
+                            : 'text-slate-300'
+                      }`}
+                    >
+                      {row.cumCgpa !== undefined
+                        ? row.cumCgpa.toFixed(2)
+                        : row.predCgpa !== undefined
+                          ? row.predCgpa.toFixed(2)
+                          : '—'}
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      <span
+                        className={`inline-block px-1.5 py-0.5 text-[10px] font-medium rounded ${
+                          row.enabled
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-500 border border-slate-200'
+                        }`}
+                      >
+                        {row.enabled ? 'Final' : 'Draft'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
 

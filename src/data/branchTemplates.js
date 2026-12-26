@@ -1,6 +1,6 @@
 // ============================================================
-// OFFICIAL IIT PALAKKAD B.TECH 2022 CURRICULUM TEMPLATES
-// Ready-to-use starter plans for CSE, DS, EE, ME, and CE
+// OFFICIAL IIT PALAKKAD B.TECH CURRICULUM TEMPLATES
+// CSE, DS, EE, ME, CE (2022) & MME (2026)
 // ============================================================
 
 const COMMON_SEM_1 = {
@@ -236,7 +236,7 @@ export const BRANCH_TEMPLATES = {
   },
 
   // ----------------------------------------------------------
-  // ELECTRICAL ENGINEERING (EE)
+  // ELECTRICAL ENGINEERING (EE) — Official 2022 PDF
   // ----------------------------------------------------------
   EE: {
     name: 'B.Tech EE Template (2022)',
@@ -250,12 +250,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem III',
         enabled: false,
         courses: [
-          { id: 'ee3_1', code: 'EE2030A', title: 'Electrical and Magnetic Circuits', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee3_2', code: 'EE2050A', title: 'Signals and Systems', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee3_3', code: 'EE2070', title: 'Digital Systems', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee3_4', code: 'EE2060A', title: 'Engineering Electromagnetics', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee3_5', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee3_6', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ee3_1', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee3_2', code: 'EE2070', title: 'Digital Systems', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee3_3', code: 'EE2030A', title: 'Electrical and Magnetic Circuits', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee3_4', code: 'EE2050A', title: 'Signals and Systems', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee3_5', code: 'EE3010A', title: 'Solid State Devices', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee3_6', code: 'EE2060A', title: 'Engineering Electromagnetics', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true }
         ]
       },
       {
@@ -265,11 +265,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem IV',
         enabled: false,
         courses: [
-          { id: 'ee4_1', code: 'EE2040A', title: 'Analog Circuits Theory and Lab', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee4_2', code: 'EE2080', title: 'Microprocessor Systems Design and Interfacing', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee4_3', code: 'EE2020A', title: 'Electrical Machines', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee4_4', code: 'EE3010A', title: 'Solid State Devices', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee4_5', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ee4_1', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee4_2', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee4_3', code: 'EE3060A', title: 'Control Engineering', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee4_4', code: 'EE2040A', title: 'Analog Circuits Theory and Lab', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee4_5', code: 'EE2080', title: 'Microprocessor Systems Design and Interfacing', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee4_6', code: 'EE3020A', title: 'Digital Signal Processing', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -279,12 +280,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem V',
         enabled: false,
         courses: [
-          { id: 'ee5_1', code: 'EE3060A', title: 'Control Engineering', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee5_2', code: 'EE3020A', title: 'Digital Signal Processing', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee5_3', code: 'EE3050A', title: 'Principles of Communication', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee5_4', code: 'EE3030A', title: 'Measurements and Instrumentation', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee5_5', code: 'EE3040A', title: 'Power Systems', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ee5_6', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true }
+          { id: 'ee5_1', code: 'EE3030A', title: 'Measurements and Instrumentation', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee5_2', code: 'EE3050A', title: 'Principles of Communication', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee5_3', code: 'EE2020A', title: 'Electrical Machines', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ee5_4', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'ee5_5', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee5_6', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -294,11 +295,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VI',
         enabled: false,
         courses: [
-          { id: 'ee6_1', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee6_1', code: 'EE3040A', title: 'Power Systems', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
           { id: 'ee6_2', code: '', title: 'PME 2', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee6_3', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee6_4', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee6_5', code: '', title: 'Project I', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ee6_3', code: '', title: 'PME 3', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee6_4', code: '', title: 'OE 2', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee6_5', code: '', title: 'OE 3', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee6_6', code: '', title: 'Project I', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -308,11 +310,10 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VII',
         enabled: false,
         courses: [
-          { id: 'ee7_1', code: '', title: 'PME 3', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee7_2', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee7_3', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee7_4', code: '', title: 'OE 2', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee7_5', code: '', title: 'OE 3', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ee7_1', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee7_2', code: '', title: 'PME 5', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee7_3', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee7_4', code: '', title: 'OE 4', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -322,17 +323,16 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VIII',
         enabled: false,
         courses: [
-          { id: 'ee8_1', code: '', title: 'PME 5', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee8_2', code: '', title: 'OE 4', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee8_3', code: '', title: 'OE 5', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ee8_4', code: '', title: 'Project II', category: 'PC', ltpc: '0-0-10-6', credits: 6, grade: 'S', enabled: true }
+          { id: 'ee8_1', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee8_2', code: '', title: 'OE 5', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ee8_3', code: '', title: 'Project II', category: 'PC', ltpc: '0-0-10-6', credits: 6, grade: 'S', enabled: true }
         ]
       }
     ]
   },
 
   // ----------------------------------------------------------
-  // MECHANICAL ENGINEERING (ME)
+  // MECHANICAL ENGINEERING (ME) — Official 2022 PDF
   // ----------------------------------------------------------
   ME: {
     name: 'B.Tech ME Template (2022)',
@@ -347,11 +347,13 @@ export const BRANCH_TEMPLATES = {
         enabled: false,
         courses: [
           { id: 'me3_1', code: 'ME1020', title: 'Engineering Thermodynamics', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me3_2', code: 'ME2010', title: 'Foundations of Fluid Mechanics', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me3_3', code: 'ME2030', title: 'Manufacturing Processes', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me3_4', code: 'ME2080', title: 'Engineering Materials', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me3_5', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me3_6', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'me3_2', code: 'ME2070', title: 'Dynamics', category: 'PMC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'me3_3', code: 'ME2080A', title: 'Materials Science and Engineering', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me3_4', code: 'ME2090', title: 'Mechanical Measurements: Theory and Practice', category: 'PMC', ltpc: '1-0-2-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'me3_5', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'me3_6', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me3_7', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me3_8', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -361,11 +363,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem IV',
         enabled: false,
         courses: [
-          { id: 'me4_1', code: 'ME2020', title: 'Gas Dynamics', category: 'PMC', ltpc: '2-1-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me4_2', code: 'ME2040', title: 'Machine Drawing Practice', category: 'PMC', ltpc: '1-0-3-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me4_3', code: 'ME2060', title: 'Kinematics and Dynamics of Machinery', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me4_4', code: 'ME3050', title: 'Heat and Mass Transfer', category: 'PMC', ltpc: '4-0-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me4_5', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'me4_1', code: 'ME2010', title: 'Fluid Mechanics Theory and Practice', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'me4_2', code: 'ME2030A', title: 'Manufacturing Processes-I', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me4_3', code: 'ME2012', title: 'Mechanics of Solids: Theory and Practice', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'me4_4', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me4_5', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me4_6', code: '', title: 'OE 2', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -375,12 +378,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem V',
         enabled: false,
         courses: [
-          { id: 'me5_1', code: 'ME3010', title: 'Measurements, Instrumentation, and Control', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me5_2', code: 'ME3030', title: 'Combustion and IC Engines', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me5_3', code: 'ME3070', title: 'Design of Machine Elements', category: 'PMC', ltpc: '2-1-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me5_4', code: 'ME3090', title: 'Machine Tools and Metrology', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me5_5', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
-          { id: 'me5_6', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'me5_1', code: 'ME3050A', title: 'Heat and Mass Transfer', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me5_2', code: 'ME3070A', title: 'Design of Machine Elements', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'me5_3', code: 'ME3011', title: 'Manufacturing Processes-II', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me5_4', code: 'ME2060A', title: 'Mechanisms and Machines: Theory and Practice', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me5_5', code: 'ME3013', title: 'Energy Conversion Systems', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'me5_6', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -390,12 +393,13 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VI',
         enabled: false,
         courses: [
-          { id: 'me6_1', code: 'ME3020', title: 'Applied Thermofluids Engineering', category: 'PMC', ltpc: '4-0-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me6_2', code: 'ME3040', title: 'Mechanical Vibrations', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me6_3', code: 'ME3060', title: 'Machine Design Practice', category: 'PMC', ltpc: '2-1-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me6_4', code: 'ME3080', title: 'Automation in Manufacturing', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me6_5', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me6_6', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'me6_1', code: 'ME3080', title: 'Automation in Manufacturing', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me6_2', code: 'ME4010A', title: 'Industrial Engineering and Operations Research', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me6_3', code: 'ME3110', title: 'Thermal Engineering Lab', category: 'PMC', ltpc: '0-0-3-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'me6_4', code: 'ME3112', title: 'Manufacturing and Materials Engineering Lab', category: 'PMC', ltpc: '0-0-3-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'me6_5', code: '', title: 'PME 2', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me6_6', code: '', title: 'PME 3', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me6_7', code: '', title: 'OE 3', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -405,10 +409,10 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VII',
         enabled: false,
         courses: [
-          { id: 'me7_1', code: 'ME4010', title: 'Industrial Engineering and Management', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'me7_2', code: '', title: 'PME 2', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me7_3', code: '', title: 'PME 3', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me7_4', code: '', title: 'OE 2', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me7_1', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me7_2', code: '', title: 'PME 5', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me7_3', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'me7_4', code: '', title: 'OE 4', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
           { id: 'me7_5', code: '', title: 'Project I', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
@@ -419,18 +423,15 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VIII',
         enabled: false,
         courses: [
-          { id: 'me8_1', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me8_2', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me8_3', code: '', title: 'OE 3', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me8_4', code: '', title: 'OE 4', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'me8_5', code: '', title: 'Project II', category: 'PC', ltpc: '0-0-10-6', credits: 6, grade: 'S', enabled: true }
+          { id: 'me8_1', code: '', title: 'Project II', category: 'PC', ltpc: '0-0-10-6', credits: 6, grade: 'S', enabled: true },
+          { id: 'me8_2', code: '', title: 'OE 5', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       }
     ]
   },
 
   // ----------------------------------------------------------
-  // CIVIL ENGINEERING (CE)
+  // CIVIL ENGINEERING (CE) — Official 2022 PDF
   // ----------------------------------------------------------
   CE: {
     name: 'B.Tech CE Template (2022)',
@@ -444,11 +445,14 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem III',
         enabled: false,
         courses: [
-          { id: 'ce3_1', code: '', title: 'Solid Mechanics', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce3_2', code: '', title: 'Fluid Mechanics', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce3_3', code: '', title: 'Surveying & Geomatics', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce3_4', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce3_5', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ce3_1', code: 'CE2080A', title: 'Surveying Theory and Practice', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce3_2', code: 'CE2010', title: 'Strength of Materials', category: 'PMC', ltpc: '2-1-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce3_3', code: 'CE2030A', title: 'Introduction to Civil Engineering Materials', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce3_4', code: 'CE2150', title: 'Building Drawing and Modeling', category: 'PMC', ltpc: '0-0-2-1', credits: 1, grade: 'S', enabled: true },
+          { id: 'ce3_5', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'ce3_6', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce3_7', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce3_8', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -458,11 +462,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem IV',
         enabled: false,
         courses: [
-          { id: 'ce4_1', code: '', title: 'Structural Analysis', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce4_2', code: '', title: 'Geotechnical Engineering I', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce4_3', code: '', title: 'Hydraulic Engineering', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce4_4', code: '', title: 'Construction Materials', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce4_5', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ce4_1', code: 'CE2020', title: 'Structural Analysis', category: 'PMC', ltpc: '2-1-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ce4_2', code: 'CE2060', title: 'Soil Mechanics', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ce4_3', code: 'CE2040', title: 'Hydraulic Engineering', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ce4_4', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce4_5', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce4_6', code: '', title: 'OE 2', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -472,12 +477,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem V',
         enabled: false,
         courses: [
-          { id: 'ce5_1', code: '', title: 'Design of Concrete Structures', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce5_2', code: '', title: 'Transportation Engineering', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce5_3', code: '', title: 'Environmental Engineering I', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce5_4', code: '', title: 'Geotechnical Engineering II', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce5_5', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
-          { id: 'ce5_6', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ce5_1', code: 'CE3050A', title: 'Basic Reinforced Concrete Design', category: 'PMC', ltpc: '2-1-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce5_2', code: 'CE3070A', title: 'Geotechnical Engineering', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce5_3', code: 'CE3011', title: 'Transportation Planning and Traffic Engineering', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce5_4', code: 'CE3030', title: 'Environmental Engineering', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'ce5_5', code: 'CE3090A', title: 'Water Resources Engineering', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce5_6', code: 'CE3013', title: 'Construction Contracts and Estimation', category: 'PMC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true }
         ]
       },
       {
@@ -487,11 +492,12 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VI',
         enabled: false,
         courses: [
-          { id: 'ce6_1', code: '', title: 'Design of Steel Structures', category: 'PMC', ltpc: '3-1-0-4', credits: 4, grade: 'S', enabled: true },
-          { id: 'ce6_2', code: '', title: 'Water Resources Engineering', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce6_3', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce6_4', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce6_5', code: '', title: 'Project I', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ce6_1', code: 'CE3012', title: 'Highway Engineering - Principles & Practices', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce6_2', code: 'CE3014', title: 'Construction Scheduling and Control', category: 'PMC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'ce6_3', code: 'CE3040A', title: 'Basic Structural Steel Design', category: 'PMC', ltpc: '2-1-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce6_4', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce6_5', code: '', title: 'PME 2', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce6_6', code: '', title: 'OE 3 / Project I', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -501,11 +507,11 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VII',
         enabled: false,
         courses: [
-          { id: 'ce7_1', code: '', title: 'PME 2', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce7_1', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
           { id: 'ce7_2', code: '', title: 'PME 3', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce7_3', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce7_4', code: '', title: 'OE 2', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce7_5', code: '', title: 'OE 3', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+          { id: 'ce7_3', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce7_4', code: '', title: 'OE 4', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce7_5', code: '', title: 'Project I', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true }
         ]
       },
       {
@@ -515,10 +521,108 @@ export const BRANCH_TEMPLATES = {
         dates: 'Sem VIII',
         enabled: false,
         courses: [
-          { id: 'ce8_1', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce8_2', code: '', title: 'OE 4', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce8_3', code: '', title: 'OE 5', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
-          { id: 'ce8_4', code: '', title: 'Project II', category: 'PC', ltpc: '0-0-10-6', credits: 6, grade: 'S', enabled: true }
+          { id: 'ce8_1', code: '', title: 'PME 5', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce8_2', code: '', title: 'OE 5', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'ce8_3', code: '', title: 'Project II', category: 'PC', ltpc: '0-0-10-6', credits: 6, grade: 'S', enabled: true }
+        ]
+      }
+    ]
+  },
+
+  // ----------------------------------------------------------
+  // MATERIALS ENGINEERING (MME) — Official 2026 PDF
+  // ----------------------------------------------------------
+  MME: {
+    name: 'B.Tech MME Template (2026)',
+    semesters: [
+      COMMON_SEM_1,
+      COMMON_SEM_2,
+      {
+        id: 'sem3',
+        name: 'SEMESTER III',
+        term: 'Odd',
+        dates: 'Sem III',
+        enabled: false,
+        courses: [
+          { id: 'mm3_1', code: 'MM2XXX', title: 'Principles of Physical Metallurgy', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'mm3_2', code: 'MM2XXX', title: 'Thermodynamics of Materials', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm3_3', code: 'MM2XXX', title: 'Fundamentals of Polymers, Composites and Ceramics', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm3_4', code: 'MM2XXX', title: 'Mechanics of Materials', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm3_5', code: 'BT2010', title: 'Life Sciences', category: 'IC', ltpc: '2-0-0-2', credits: 2, grade: 'S', enabled: true },
+          { id: 'mm3_6', code: '', title: 'SME 1', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm3_7', code: '', title: 'HSE 1', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+        ]
+      },
+      {
+        id: 'sem4',
+        name: 'SEMESTER IV',
+        term: 'Even',
+        dates: 'Sem IV',
+        enabled: false,
+        courses: [
+          { id: 'mm4_1', code: 'MM2XXX', title: 'Transport Phenomena and Kinetic Processes', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm4_2', code: 'MM2XXX', title: 'Electrochemical and Corrosion Engineering', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm4_3', code: 'MM2XXX', title: 'Mechanical Behaviour of Engineering Materials', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'mm4_4', code: 'MM2XXX', title: 'Materials Characterisation Techniques', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'mm4_5', code: '', title: 'SME 2', category: 'SME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm4_6', code: '', title: 'HSE 2', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+        ]
+      },
+      {
+        id: 'sem5',
+        name: 'SEMESTER V',
+        term: 'Odd',
+        dates: 'Sem V',
+        enabled: false,
+        courses: [
+          { id: 'mm5_1', code: 'MM3XXX', title: 'Materials Selection in Engineering Applications', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm5_2', code: 'MM3XXX', title: 'Ferrous and Nonferrous Extractive Metallurgy', category: 'PMC', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm5_3', code: 'MM3XXX', title: 'Machine Learning for Materials', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm5_4', code: 'MM3XXX', title: 'Electronic, Optical and Magnetic Materials', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'mm5_5', code: '', title: 'PME 1', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm5_6', code: '', title: 'OE 1', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+        ]
+      },
+      {
+        id: 'sem6',
+        name: 'SEMESTER VI',
+        term: 'Even',
+        dates: 'Sem VI',
+        enabled: false,
+        courses: [
+          { id: 'mm6_1', code: 'MM4XXX', title: 'Computational Materials Engineering', category: 'PMC', ltpc: '2-0-2-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm6_2', code: 'MM4XXX', title: 'Material Processing Techniques', category: 'PMC', ltpc: '3-0-2-4', credits: 4, grade: 'S', enabled: true },
+          { id: 'mm6_3', code: 'MM4XXX', title: 'Industrial Lecture Series', category: 'PMC', ltpc: '1-0-0-1', credits: 1, grade: 'Y', isPassFail: true, enabled: true },
+          { id: 'mm6_4', code: '', title: 'PME 2', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm6_5', code: '', title: 'PME 3', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm6_6', code: '', title: 'HSE 3', category: 'HSE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm6_7', code: '', title: 'OE 2 / Project I', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+        ]
+      },
+      {
+        id: 'sem7',
+        name: 'SEMESTER VII',
+        term: 'Odd',
+        dates: 'Sem VII',
+        enabled: false,
+        courses: [
+          { id: 'mm7_1', code: '', title: 'PME 4', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm7_2', code: '', title: 'PME 5', category: 'PME', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm7_3', code: '', title: 'Project I / OE 2', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm7_4', code: '', title: 'OE 3 / Project II', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm7_5', code: '', title: 'OE 4 / OE 3', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
+        ]
+      },
+      {
+        id: 'sem8',
+        name: 'SEMESTER VIII',
+        term: 'Even',
+        dates: 'Sem VIII',
+        enabled: false,
+        courses: [
+          { id: 'mm8_1', code: '', title: 'Project II / OE 4', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm8_2', code: '', title: 'Project III / Project I', category: 'PC', ltpc: '0-0-5-3', credits: 3, grade: 'S', enabled: true },
+          { id: 'mm8_3', code: '', title: 'OE 5', category: 'OE', ltpc: '3-0-0-3', credits: 3, grade: 'S', enabled: true }
         ]
       }
     ]

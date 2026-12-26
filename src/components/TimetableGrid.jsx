@@ -1,5 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Calendar, Check, ChevronRight, Printer } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import {
+  AlertTriangle,
+  Calendar,
+  Check,
+  ChevronRight,
+  Maximize2,
+  Printer,
+  RotateCw,
+  X
+} from 'lucide-react';
 import {
   MWF_TIMES,
   TTH_TIMES,
@@ -213,7 +223,7 @@ function CellBody({ courses, compact, slotLabel, isLab }) {
             {compact ? c.code || c.title : c.title}
           </div>
           {c.room && c.room !== '-' && (
-            <div className={`italic text-slate-800/85 leading-tight mt-0.5 ${compact ? 'text-[8px]' : 'text-[10px]'}`}>
+            <div className={`italic text-slate-800/85 leading-tight mt-0.5 truncate ${compact ? 'text-[7px]' : 'text-[10px]'}`}>
               ({c.room})
             </div>
           )}
@@ -291,7 +301,7 @@ function buildDayCells(row, slotCourses) {
   return cells;
 }
 
-function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact }) {
+function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact, fit = false }) {
   // Align Day, 08:00–08:50, LUNCH, and all 3 afternoon columns identically
   // across MWF (5 morning slots) and TTh (4 morning slots).
   const dayPct = compact ? 7 : 8;
@@ -315,10 +325,18 @@ function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact
   };
 
   return (
-    <div className="overflow-x-auto border border-slate-300 rounded-lg bg-white print:overflow-visible print:rounded-none">
+    <div
+      className={`${
+        fit ? 'overflow-hidden h-full' : 'overflow-x-auto'
+      } border border-slate-300 rounded-lg bg-white print:overflow-visible print:rounded-none`}
+    >
       <table
         className={`w-full border-collapse table-fixed ${
-          compact ? 'min-w-[540px] text-[10px]' : 'min-w-[780px] text-xs print:min-w-0'
+          fit
+            ? 'h-full text-[9px]'
+            : compact
+              ? 'min-w-[540px] text-[10px]'
+              : 'min-w-[780px] text-xs print:min-w-0'
         }`}
       >
         {/* Shared proportional colgroup aligns timewise columns across MWF & TTh */}
@@ -332,7 +350,7 @@ function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact
           <tr className="bg-slate-200/80 border-b border-slate-300">
             <th
               className={`border-r border-slate-300 font-bold text-slate-700 text-center ${
-                compact ? 'px-1 py-1.5' : 'px-2 py-2'
+                fit ? 'px-1 py-0.5' : compact ? 'px-1 py-1.5' : 'px-2 py-2'
               }`}
             />
             {times.map((t) =>
@@ -340,7 +358,11 @@ function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact
                 <th
                   key={t}
                   className={`border-r border-slate-300 font-bold text-slate-800 text-center tabular-nums leading-tight ${
-                    compact ? 'px-0.5 py-1.5 text-[8px]' : 'px-1 py-2 text-[10px]'
+                    fit
+                      ? 'px-0.5 py-0.5 text-[7px]'
+                      : compact
+                        ? 'px-0.5 py-1.5 text-[8px]'
+                        : 'px-1 py-2 text-[10px]'
                   }`}
                 >
                   {compact ? '13:00' : (
@@ -355,7 +377,11 @@ function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact
                 <th
                   key={t}
                   className={`border-r last:border-r-0 border-slate-300 font-bold text-slate-800 text-center tabular-nums leading-tight ${
-                    compact ? 'px-1 py-1.5 text-[9px]' : 'px-1.5 py-2 text-[11px]'
+                    fit
+                      ? 'px-0.5 py-0.5 text-[8px]'
+                      : compact
+                        ? 'px-1 py-1.5 text-[9px]'
+                        : 'px-1.5 py-2 text-[11px]'
                   }`}
                 >
                   {compact ? t.split('–')[0] : t}
@@ -371,7 +397,11 @@ function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact
               <tr key={row.day} className="border-t border-slate-300">
                 <td
                   className={`border-r border-slate-300 font-semibold text-slate-800 text-center align-middle bg-white ${
-                    compact ? 'px-1 py-1 h-14' : 'px-2 py-2 h-24 print:h-20'
+                    fit
+                      ? 'px-0.5 py-0.5 text-[9px]'
+                      : compact
+                        ? 'px-1 py-1 h-14'
+                        : 'px-2 py-2 h-24 print:h-20'
                   }`}
                 >
                   {row.day}
@@ -408,8 +438,8 @@ function ScheduleBlock({ times, rows, slotCourses, colorIdxMap, palette, compact
                     <td
                       key={cell.key}
                       colSpan={cell.colSpan}
-                      className={`border-r last:border-r-0 border-slate-300 align-middle p-0 transition-colors ${
-                        compact ? 'h-14' : 'h-24 print:h-20'
+                      className={`border-r last:border-r-0 border-slate-300 align-middle p-0 transition-colors overflow-hidden ${
+                        fit ? '' : compact ? 'h-14' : 'h-24 print:h-20'
                       } ${bgClass}`}
                     >
                       <CellBody
@@ -622,6 +652,142 @@ function MobileAgendaView({ slotCourses, colorIdxMap, palette }) {
 }
 
 /**
+ * Floating full-week timetable modal for viewing the entire schedule in a single glance on mobile.
+ * Supports a Rotate button that flips the sheet 90° into landscape even with OS rotation lock on.
+ */
+function FullTimetableModal({
+  semester,
+  courses,
+  slotCourses,
+  colorIdxMap,
+  palette,
+  onClose
+}) {
+  const [isPhysicalLandscape, setIsPhysicalLandscape] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth > window.innerHeight : false
+  );
+  // Default to CSS-rotated landscape when phone is held in portrait (works even with rotation lock on)
+  const [forceLandscape, setForceLandscape] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= window.innerHeight : true
+  );
+
+  useEffect(() => {
+    const onResize = () => {
+      const landscape = window.innerWidth > window.innerHeight;
+      setIsPhysicalLandscape(landscape);
+      if (landscape) setForceLandscape(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+
+  const rotated = !isPhysicalLandscape && forceLandscape;
+  const enabledCourses = courses.filter((c) => c.enabled !== false);
+
+  return createPortal(
+    <div
+      className="animate-backdrop-in fixed inset-0 z-50 bg-slate-900/90 flex items-center justify-center print:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${semester?.name || 'Weekly'} full timetable`}
+    >
+      <div
+        className={`bg-white flex flex-col overflow-hidden ${
+          rotated
+            ? 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 w-[100dvh] h-[100dvw] p-2.5'
+            : 'w-full h-full p-2.5'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 shrink-0">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-slate-900 truncate leading-tight">
+              {semester?.name} Timetable
+            </div>
+            <div className="text-[10px] text-slate-500 truncate leading-tight">
+              {enabledCourses.length} course{enabledCourses.length !== 1 ? 's' : ''} · Single-glance view
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!isPhysicalLandscape && (
+              <button
+                type="button"
+                onClick={() => setForceLandscape((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                aria-label={rotated ? 'Switch to portrait view' : 'Rotate to landscape view'}
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>{rotated ? 'Portrait' : 'Landscape'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100"
+              aria-label="Close full timetable"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-0 flex flex-col gap-1.5 py-1.5 overflow-hidden">
+          <div className="flex-[3] min-h-0">
+            <ScheduleBlock
+              times={MWF_TIMES}
+              rows={MWF_ROWS}
+              slotCourses={slotCourses}
+              colorIdxMap={colorIdxMap}
+              palette={palette}
+              compact
+              fit
+            />
+          </div>
+          <div className="flex-[2] min-h-0">
+            <ScheduleBlock
+              times={TTH_TIMES}
+              rows={TTH_ROWS}
+              slotCourses={slotCourses}
+              colorIdxMap={colorIdxMap}
+              palette={palette}
+              compact
+              fit
+            />
+          </div>
+        </div>
+
+        {/* Compact color legend */}
+        {enabledCourses.length > 0 && (
+          <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 pt-1 border-t border-slate-100 shrink-0 max-h-10 overflow-y-auto">
+            {enabledCourses.map((c) => {
+              const idx = colorIdxMap.get(c.id);
+              const dot = idx !== undefined ? palette[idx].dot : 'bg-slate-100 border-slate-300';
+              return (
+                <div key={c.id} className="inline-flex items-center gap-1 text-[9px] text-slate-700 leading-tight">
+                  <span className={`w-2 h-2 rounded-xs border shrink-0 ${dot}`} />
+                  <span className="font-mono font-semibold">{c.code || '—'}</span>
+                  <span className="truncate max-w-[120px]">{c.title}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/**
  * Full 4th tab: Weekly Timetable View matching the IIT Palakkad spreadsheet layout,
  * with aligned timewise columns, printable view, semester switcher, clash list,
  * mobile Day Agenda view, and inline Slot + Room editor.
@@ -638,6 +804,7 @@ export default function TimetableTab({
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'agenda' : 'grid'
   ); // agenda | grid
   const [expandedSlotCourseId, setExpandedSlotCourseId] = useState(null);
+  const [showFullModal, setShowFullModal] = useState(false);
   const palette = useMemo(() => getTimetablePalette(theme), [theme]);
   const semester =
     (activePlan?.semesters || []).find((s) => s.id === timetableSemId) ||
@@ -730,6 +897,16 @@ export default function TimetableTab({
               Grid
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowFullModal(true)}
+            className="md:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition"
+            title="View whole timetable at a glance"
+            aria-label="Open full-week timetable view"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+            <span>Full</span>
+          </button>
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
@@ -1022,6 +1199,16 @@ export default function TimetableTab({
           </table>
         </div>
       </div>
+      {showFullModal && (
+        <FullTimetableModal
+          semester={semester}
+          courses={courses}
+          slotCourses={slotCourses}
+          colorIdxMap={colorIdxMap}
+          palette={palette}
+          onClose={() => setShowFullModal(false)}
+        />
+      )}
     </div>
   );
 }
