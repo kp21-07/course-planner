@@ -1,19 +1,21 @@
 # Course Plan
 
-A lightweight, local-first academic planner built with React, Vite, Tailwind CSS, and Recharts. Plan semesters, track degree category credits, compare what-if tracks, import electives from Excel, manage weighted marks, and build clash-free weekly timetables—all persisted in your browser's `localStorage`.
+A lightweight, local-first academic planner built with React, Vite, Tailwind CSS, and Recharts. Plan semesters, track degree category credits, compare what-if tracks, import electives from Excel, manage weighted marks, and build clash-free weekly timetables - all persisted in your browser's `localStorage`.
 
 ## Features
 
-- **Overview Dashboard**: Live CGPA, credits completed, clickable per-category progress rings (with overflow credit badges and course breakdown modals), and an SGPA trend chart.
-- **Course Plan**: Stacked semester tables with inline editing, drag-and-drop course reordering, collapsible active semesters, multiple tracks (clone, rename, honors mode, side-by-side comparison), add/remove semesters, printable transcript view, and a sticky CGPA summary sidebar.
-- **Elective Pool & Excel Import**: Focus on any draft semester to filter, sort, drag-and-drop, or manually add courses. Upload an `.xlsx`/`.xls` course list (auto-detects an `Electives` tab or lets you choose one) with boolean prerequisite checks and slot clash detection.
-- **Marks Sheet**: Weighted component breakdown per course with `Given` vs `Pred` status toggles, total weight `%` warning, a target-grade score calculator, and a read-only estimated grade hint that never overwrites your manually selected grade. Printable view included.
-- **Weekly Timetable**: IIT Palakkad slot grid with lecture/lab clash detection, inline Slot & Room editor, compact preview inside Draft semesters, editable per-course colors from a theme-matched 8-color darker pastel palette, and a printable landscape view (always printed in the clean default `slate` palette).
+- **Overview Dashboard**: Live CGPA, credits completed, and an SGPA trend chart.
+- **Course Plan**: Stacked semester tables, multiple tracks (with side-by-side comparison), add/remove semesters, printable transcript view, and a CGPA summary sidebar.
+- **Elective Pool & Excel Import**: Focus on any draft semester to filter, sort, drag-and-drop, or manually add courses. Upload an `.xlsx`/`.xls` course list with boolean prerequisite checks and slot clash detection.
+- **Marks Sheet**: Weighted component breakdown per course with `Given` vs `Pred` status toggles, a target-grade score calculator, and a read-only estimated grade hint. printable view.
+- **Weekly Timetable**: IIT Palakkad slot grid with lecture/lab clash detection, and a printable landscape view (always printed in the clean default `slate` palette).
 - **Profile Menu**: Top-right menu containing Branch selection, Color Theme switcher (10 cohesive themes including `slate`, `paper`, `sage`, `indigo`, `sand`, `moss`, and light variants), Academic Settings (grade points, cutoffs, category targets), JSON backup Import/Export, and Reset.
 
-## Getting Started
+## Getting Started (If you want to run it yourselves)
 
 ```bash
+git clone <repo_url>
+cd course-planner
 npm install
 npm run dev
 ```
