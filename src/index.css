@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+/* ============================================================
+   CODE-ONLY APP COLOR SCHEMES
+   Configured via ACTIVE_THEME in src/theme.js (no UI toggle).
+   'slate' uses Tailwind's default white + slate tokens.
+   ============================================================ */
+[data-theme='paper'] {
+  --color-white: #fcfaf5;
+  --color-slate-50: #f6f2ea;
+  --color-slate-100: #ede6d9;
+  --color-slate-200: #dfd6c5;
+  --color-slate-300: #c8bca6;
+  --color-slate-400: #938672;
+  --color-slate-500: #6f6250;
+  --color-slate-600: #54493b;
+  --color-slate-700: #3d3429;
+  --color-slate-800: #29221a;
+  --color-slate-900: #1c1610;
+  --color-slate-950: #120d09;
+}
+
+[data-theme='paper-light'] {
+  --color-white: #fefdfa;
+  --color-slate-50: #faf7f2;
+  --color-slate-100: #f3eee5;
+  --color-slate-200: #e8e0d2;
+  --color-slate-300: #d6cbb8;
+  --color-slate-400: #9d917e;
+  --color-slate-500: #786c5a;
+  --color-slate-600: #5b5142;
+  --color-slate-700: #433a2e;
+  --color-slate-800: #2e271f;
+  --color-slate-900: #201a14;
+  --color-slate-950: #14100c;
+}
+
+[data-theme='sage'] {
+  --color-white: #f7faf7;
+  --color-slate-50: #eef3ef;
+  --color-slate-100: #e1eae3;
+  --color-slate-200: #cddbd0;
+  --color-slate-300: #adc2b2;
+  --color-slate-400: #6f8a77;
+  --color-slate-500: #526b5a;
+  --color-slate-600: #3d5244;
+  --color-slate-700: #2c3d32;
+  --color-slate-800: #1d2921;
+  --color-slate-900: #121c16;
+  --color-slate-950: #0a100c;
+}
+
+[data-theme='indigo'] {
+  --color-white: #f8f9fd;
+  --color-slate-50: #f0f2fa;
+  --color-slate-100: #e4e7f5;
+  --color-slate-200: #d1d6eb;
+  --color-slate-300: #b2badb;
+  --color-slate-400: #7680ab;
+  --color-slate-500: #57608a;
+  --color-slate-600: #41486b;
+  --color-slate-700: #2e3452;
+  --color-slate-800: #1f233b;
+  --color-slate-900: #14172b;
+  --color-slate-950: #0b0d1a;
+}
+
+[data-theme='sand'] {
+  --color-white: #f9f7f3;
+  --color-slate-50: #f2eee7;
+  --color-slate-100: #e7e1d7;
+  --color-slate-200: #d8d0c3;
+  --color-slate-300: #bfb5a4;
+  --color-slate-400: #877f72;
+  --color-slate-500: #655e53;
+  --color-slate-600: #4d473e;
+  --color-slate-700: #38332c;
+  --color-slate-800: #26221d;
+  --color-slate-900: #1a1714;
+  --color-slate-950: #100e0c;
+}
+
+[data-theme='sand-light'] {
+  --color-white: #fdfcfa;
+  --color-slate-50: #f8f5f0;
+  --color-slate-100: #f0ece4;
+  --color-slate-200: #e4ded3;
+  --color-slate-300: #d0c7b8;
+  --color-slate-400: #968f82;
+  --color-slate-500: #726a5f;
+  --color-slate-600: #565047;
+  --color-slate-700: #3f3a32;
+  --color-slate-800: #2b2722;
+  --color-slate-900: #1e1b17;
+  --color-slate-950: #12100e;
+}
+
+[data-theme='blue-light'] {
+  --color-white: #fafcfe;
+  --color-slate-50: #f3f7fb;
+  --color-slate-100: #e8eff6;
+  --color-slate-200: #d6e1ec;
+  --color-slate-300: #bccbe0;
+  --color-slate-400: #7f92ad;
+  --color-slate-500: #5d6f89;
+  --color-slate-600: #46546b;
+  --color-slate-700: #323d50;
+  --color-slate-800: #222937;
+  --color-slate-900: #171c26;
+  --color-slate-950: #0e1118;
+}
+
+[data-theme='green-light'] {
+  --color-white: #fafcfa;
+  --color-slate-50: #f3f7f4;
+  --color-slate-100: #e7efe9;
+  --color-slate-200: #d6e2d9;
+  --color-slate-300: #bccdc0;
+  --color-slate-400: #7f9685;
+  --color-slate-500: #5d7362;
+  --color-slate-600: #46574a;
+  --color-slate-700: #323f35;
+  --color-slate-800: #222c24;
+  --color-slate-900: #171e18;
+  --color-slate-950: #0e130f;
+}
+
+[data-theme='moss'] {
+  --color-white: #fbfbf7;
+  --color-slate-50: #f5f5ee;
+  --color-slate-100: #eaece1;
+  --color-slate-200: #dadfd0;
+  --color-slate-300: #c2cab5;
+  --color-slate-400: #86907a;
+  --color-slate-500: #626b58;
+  --color-slate-600: #4a5242;
+  --color-slate-700: #363c30;
+  --color-slate-800: #242921;
+  --color-slate-900: #191d16;
+  --color-slate-950: #10130e;
+}
+
+/* Smooth, lightweight UI transitions & animations */
+@keyframes tab-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-tab-in {
+  animation: tab-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-backdrop-in {
+  animation: modal-backdrop-in 160ms ease-out backwards;
+}
+
+.animate-modal-in {
+  animation: modal-panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-toast-in {
+  animation: toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Smooth CSS grid-rows accordion for collapsing/expanding semesters */
+.collapse-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease-out;
+}
+
+.collapse-grid[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tab-in,
+  .animate-backdrop-in,
+  .animate-modal-in,
+  .animate-toast-in {
+    animation: none;
+  }
+
+  .collapse-grid {
+    transition: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  @page timetable {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  html,
+  body,
+  [data-theme] {
+    --color-white: #ffffff;
+    --color-slate-50: #f8fafc;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-600: #475569;
+    --color-slate-700: #334155;
+    --color-slate-800: #1e293b;
+    --color-slate-900: #0f172a;
+    --color-slate-950: #020617;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-timetable {
+    page: timetable;
+  }
+}
