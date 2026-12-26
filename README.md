@@ -1,4 +1,4 @@
-# Course Plan
+# Course Planner
 
 A lightweight, local-first academic planner built with React, Vite, Tailwind CSS, and Recharts. Plan semesters, track degree category credits, compare what-if tracks, import electives from Excel, manage weighted marks, and build clash-free weekly timetables - all persisted in your browser's `localStorage`.
 

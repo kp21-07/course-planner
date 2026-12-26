@@ -839,7 +839,7 @@ export default function App() {
           <div className="flex items-center gap-3 flex-wrap">
             <div>
               <div className="text-sm font-semibold leading-tight text-slate-900">
-                Course Plan
+                Course Planner
               </div>
               <div className="text-[11px] text-slate-500 leading-tight tabular-nums">
                 CGPA {metrics.cgpa.toFixed(2)}
