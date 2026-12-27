@@ -837,13 +837,13 @@ export default function TimetableTab({
       </div>
 
       {/* Semester Switcher & Print Button (hidden when printing) */}
-      <div className="flex items-center justify-between gap-2 sm:gap-3 flex-wrap print:hidden">
+      <div className="flex items-center justify-between gap-2 flex-wrap print:hidden">
         {/* Mobile semester dropdown */}
         <select
           value={semester?.id || ''}
           onChange={(e) => setTimetableSemId(e.target.value)}
           aria-label="Select semester"
-          className="sm:hidden flex-1 min-w-[130px] text-xs font-medium border border-slate-200 rounded-md px-2.5 py-2 bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
+          className="sm:hidden flex-1 min-w-0 order-1 text-xs font-medium border border-slate-200 rounded-md px-2.5 py-2 bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
         >
           {(activePlan?.semesters || []).map((sem) => (
             <option key={sem.id} value={sem.id}>
@@ -853,7 +853,7 @@ export default function TimetableTab({
         </select>
 
         {/* Tablet & Desktop semester pills */}
-        <div className="hidden sm:flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
+        <div className="hidden sm:flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 max-w-full sm:order-1">
           {(activePlan?.semesters || []).map((sem) => (
             <button
               key={sem.id}
@@ -868,7 +868,9 @@ export default function TimetableTab({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 ml-auto">
+
+        {/* View Controls (own row below dropdown on mobile; inline before Print on sm+) */}
+        <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 order-3 sm:order-2 sm:ml-auto">
           <div className="hidden sm:block text-[11px] text-slate-500">
             {userBranch ? `${userBranch} Timetable` : 'Timetable'} · {slotSystemLabel}
           </div>
@@ -907,16 +909,18 @@ export default function TimetableTab({
             <Maximize2 className="w-3.5 h-3.5" />
             <span>Full</span>
           </button>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-            title="Print or save timetable as PDF"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Print Timetable</span>
-            <span className="sm:hidden">Print</span>
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="order-2 sm:order-3 inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition shrink-0"
+          title="Print or save timetable as PDF"
+        >
+          <Printer className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Print Timetable</span>
+          <span className="sm:hidden">Print</span>
+        </button>
       </div>
 
       {/* Clash Warnings (hidden when printing) */}

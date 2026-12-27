@@ -13,8 +13,13 @@ function computePlanSummary(plan, categories, gradePoints) {
   });
   const courseMap = new Map();
 
+  let activeSemCount = 0;
+  let draftSemCount = 0;
+
   (plan?.semesters || []).forEach((sem) => {
-    if (!sem.enabled) return;
+    const isDraft = !sem.enabled;
+    if (isDraft) draftSemCount += 1;
+    else activeSemCount += 1;
     let semHasGraded = false;
     sem.courses.forEach((c) => {
       if (c.enabled === false) return;
@@ -27,7 +32,8 @@ function computePlanSummary(plan, categories, gradePoints) {
         category: c.category,
         credits: cr,
         grade: c.grade,
-        semName: sem.name.replace('SEMESTER ', 'Sem ')
+        semName: sem.name.replace('SEMESTER ', 'Sem '),
+        isDraft
       });
       if (c.grade === 'Y') {
         totalEarnedCr += cr;
@@ -50,8 +56,18 @@ function computePlanSummary(plan, categories, gradePoints) {
   });
 
   const cgpa = totalGradedCr > 0 ? totalPts / totalGradedCr : 0;
-  const activeSemCount = (plan?.semesters || []).filter((s) => s.enabled).length;
-  return { cgpa, totalEarnedCr, totalGradedCr, gradedSemCount, activeSemCount, catCredits, courseMap };
+  const totalSemCount = activeSemCount + draftSemCount;
+  return {
+    cgpa,
+    totalEarnedCr,
+    totalGradedCr,
+    gradedSemCount,
+    activeSemCount,
+    draftSemCount,
+    totalSemCount,
+    catCredits,
+    courseMap
+  };
 }
 
 function formatDelta(val, decimals = 2) {
@@ -162,7 +178,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
           <div>
             <h3 className="text-sm font-bold text-slate-900">Compare Tracks</h3>
             <p className="text-[11px] text-slate-500">
-              Side-by-side comparison of active semesters in two tracks.
+              Side-by-side comparison of active and draft semesters in two tracks.
             </p>
           </div>
           <button
@@ -266,15 +282,25 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 text-slate-600">Active Semesters</td>
+                  <td className="px-3 py-2 text-slate-600">Semesters</td>
                   <td className="px-3 py-2 text-right text-slate-800">
-                    {comparison.a.activeSemCount}
+                    {comparison.a.totalSemCount}
+                    {comparison.a.draftSemCount > 0 && (
+                      <span className="text-slate-400 font-normal text-[10px] ml-1">
+                        ({comparison.a.draftSemCount} draft)
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-right text-slate-800">
-                    {comparison.b.activeSemCount}
+                    {comparison.b.totalSemCount}
+                    {comparison.b.draftSemCount > 0 && (
+                      <span className="text-slate-400 font-normal text-[10px] ml-1">
+                        ({comparison.b.draftSemCount} draft)
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-right text-slate-500">
-                    {formatDelta(comparison.b.activeSemCount - comparison.a.activeSemCount, 0)}
+                    {formatDelta(comparison.b.totalSemCount - comparison.a.totalSemCount, 0)}
                   </td>
                 </tr>
                 {comparison.visibleCategories.map((cat) => {
@@ -314,7 +340,7 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
             comparison.onlyInB.length === 0 &&
             comparison.changed.length === 0 ? (
             <div className="text-center text-xs text-emerald-700 py-4 bg-emerald-50/60 border border-emerald-200 rounded-lg">
-              These tracks have identical active courses, credits, categories, and grades.
+              These tracks have identical courses, credits, categories, and grades.
             </div>
           ) : (
             <div className="space-y-4">
@@ -329,11 +355,16 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                     ) : (
                       comparison.onlyInA.map((c) => (
                         <div key={c.key} className="px-2.5 py-1 text-xs flex justify-between items-center gap-2">
-                          <div className="min-w-0 truncate">
-                            <span className="font-mono text-[10px] text-slate-400 mr-1">
+                          <div className="min-w-0 truncate flex items-center gap-1">
+                            <span className="font-mono text-[10px] text-slate-400">
                               {c.code || '—'}
                             </span>
-                            <span className="text-slate-800">{c.title}</span>
+                            <span className="text-slate-800 truncate">{c.title}</span>
+                            {c.isDraft && (
+                              <span className="shrink-0 text-[9px] font-medium px-1 py-px rounded bg-slate-100 text-slate-500 border border-slate-200">
+                                Draft
+                              </span>
+                            )}
                           </div>
                           <span className="shrink-0 text-[10px] font-medium text-slate-500 tabular-nums">
                             {c.category} · {c.credits}cr · {c.grade}
@@ -354,11 +385,16 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                     ) : (
                       comparison.onlyInB.map((c) => (
                         <div key={c.key} className="px-2.5 py-1 text-xs flex justify-between items-center gap-2">
-                          <div className="min-w-0 truncate">
-                            <span className="font-mono text-[10px] text-slate-400 mr-1">
+                          <div className="min-w-0 truncate flex items-center gap-1">
+                            <span className="font-mono text-[10px] text-slate-400">
                               {c.code || '—'}
                             </span>
-                            <span className="text-slate-800">{c.title}</span>
+                            <span className="text-slate-800 truncate">{c.title}</span>
+                            {c.isDraft && (
+                              <span className="shrink-0 text-[9px] font-medium px-1 py-px rounded bg-slate-100 text-slate-500 border border-slate-200">
+                                Draft
+                              </span>
+                            )}
                           </div>
                           <span className="shrink-0 text-[10px] font-medium text-slate-500 tabular-nums">
                             {c.category} · {c.credits}cr · {c.grade}
@@ -381,11 +417,16 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                         key={a.key}
                         className="px-2.5 py-1 text-xs flex items-center justify-between gap-2 flex-wrap"
                       >
-                        <div className="min-w-0 truncate">
-                          <span className="font-mono text-[10px] text-slate-400 mr-1">
+                        <div className="min-w-0 truncate flex items-center gap-1">
+                          <span className="font-mono text-[10px] text-slate-400">
                             {a.code || '—'}
                           </span>
-                          <span className="font-medium text-slate-800">{a.title}</span>
+                          <span className="font-medium text-slate-800 truncate">{a.title}</span>
+                          {(a.isDraft || b.isDraft) && (
+                            <span className="shrink-0 text-[9px] font-medium px-1 py-px rounded bg-slate-100 text-slate-500 border border-slate-200">
+                              Draft
+                            </span>
+                          )}
                         </div>
                         <div className="text-[11px] tabular-nums text-slate-600 shrink-0">
                           <span className="text-slate-500">
@@ -421,20 +462,26 @@ function CompareTracksContent({ plans, activePlanId, categories, gradePoints, on
                   const sb = rightPlan?.semesters?.find((s) => s.name === semName);
                   const ga = sa ? calcSGPA(sa.courses, gradePoints) : null;
                   const gb = sb ? calcSGPA(sb.courses, gradePoints) : null;
+                  const isAnyDraft = (sa && !sa.enabled) || (sb && !sb.enabled);
                   return (
                     <div key={semName} className="bg-white p-2.5 text-[11px]">
-                      <div className="font-semibold text-slate-700 mb-1">
-                        {semName.replace('SEMESTER ', 'Sem ')}
+                      <div className="font-semibold text-slate-700 mb-1 flex items-center justify-between gap-1">
+                        <span>{semName.replace('SEMESTER ', 'Sem ')}</span>
+                        {isAnyDraft && (
+                          <span className="text-[9px] font-medium px-1 py-px rounded bg-slate-100 text-slate-500 border border-slate-200">
+                            Draft
+                          </span>
+                        )}
                       </div>
                       <div className="flex justify-between tabular-nums">
                         <span className="text-slate-400">A:</span>
-                        <span className={sa?.enabled ? 'text-slate-900 font-medium' : 'text-slate-300'}>
+                        <span className={sa ? 'text-slate-900 font-medium' : 'text-slate-300'}>
                           {ga !== null ? ga.toFixed(2) : '—'}
                         </span>
                       </div>
                       <div className="flex justify-between tabular-nums">
                         <span className="text-slate-400">B:</span>
-                        <span className={sb?.enabled ? 'text-slate-900 font-medium' : 'text-slate-300'}>
+                        <span className={sb ? 'text-slate-900 font-medium' : 'text-slate-300'}>
                           {gb !== null ? gb.toFixed(2) : '—'}
                         </span>
                       </div>
