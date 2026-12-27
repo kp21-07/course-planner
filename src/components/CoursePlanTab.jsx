@@ -776,7 +776,12 @@ export default function CoursePlanTab({
               );
             })}
           </div>
-        </div>
+						{((activePlan?.semesters || []).some((s) => !s.enabled) || metrics.hasCappedCategory) && (
+							<div className="px-3 py-1.5 bg-slate-50/60 border-t border-slate-100 text-[9px] text-slate-400 leading-snug">
+								Includes courses from draft semesters.
+							</div>
+						)}
+					</div>
         </div>
       </aside>
 
